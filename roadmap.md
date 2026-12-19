@@ -2,16 +2,17 @@
 
 ## P0 — Establish the Suunto 7 watch build
 
-- [ ] Build the renamed Waves APK from this repository.
-- [ ] Review package name, SDK levels, permissions, signing certificate, and
-  SHA-256 before any installation.
-- [ ] With approval, install the new package without removing the known-good
-  player; verify library scan, playback, screen-off/background controls, and
-  Bluetooth headphones.
+- [x] Build the renamed Waves APK from this repository.
+- [x] Review package name, SDK levels, permissions, signing certificate, and
+  SHA-256 before installation.
+- [x] With approval, install Waves beside the prior player, grant media
+  permission, detect local tracks, and observe active playback in the
+  background with the screen asleep.
+- [ ] Confirm audible output through Bluetooth headphones on this Waves build.
 - [ ] Repeat native GPS workout coexistence and confirm the workout saves.
 - [ ] Verify playback using the watch notification and tile; measure longer
   playback battery consumption and stability.
-- [ ] Replace inherited generic artwork with Waves branding after UI review.
+- [x] Replace inherited generic launcher artwork with Waves branding.
 
 ## P1 — Pixel companion app
 

@@ -7,4 +7,6 @@
 - Adapted the supplied neon wave ring image into the Waves launcher icon.
 - Added the initial Pixel companion app scope; no mobile app code exists yet.
 - Built the renamed Waves debug APK; package metadata and signing were checked.
-  The APK has not been installed or functionally tested on the watch.
+  Installed it on the Suunto 7 after approval, granted local media access, and
+  verified local-track discovery plus active media-session playback in the
+  background with the screen asleep. See `docs/DEVICE_VERIFICATION.md`.
