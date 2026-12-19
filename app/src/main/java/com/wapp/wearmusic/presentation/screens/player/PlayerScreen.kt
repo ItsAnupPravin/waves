@@ -67,6 +67,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.wapp.wearmusic.R
 import com.wapp.wearmusic.core.data.model.RepeatMode
+import com.wapp.wearmusic.core.data.model.PlayerStyle
 import com.wapp.wearmusic.core.data.model.Track
 import com.wapp.wearmusic.presentation.viewmodel.MusicPlayerViewModel
 import com.wapp.wearmusic.presentation.viewmodel.SettingsViewModel
@@ -106,6 +107,7 @@ fun PlayerScreen(
 
     val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
     val showArt = settings.showAlbumArt
+    val playerStyle = settings.playerStyle
     val haptic = LocalHapticFeedback.current
 
     val configuration = LocalConfiguration.current
@@ -259,11 +261,13 @@ fun PlayerScreen(
                     compact = isCompact
                 )
                 Spacer(Modifier.height(sectionSpacing))
-                WaveVisualizer(
-                    playing = playing,
-                    compact = isCompact
-                )
-                Spacer(Modifier.height(sectionSpacing))
+                if (playerStyle != PlayerStyle.CLASSIC) {
+                    WaveVisualizer(
+                        playing = playing && playerStyle == PlayerStyle.NEON_WAVE,
+                        compact = isCompact || playerStyle == PlayerStyle.COMPACT
+                    )
+                    Spacer(Modifier.height(sectionSpacing))
+                }
                 TrackInfo(track = currentTrack, compact = isCompact)
                 Spacer(Modifier.height(sectionSpacing))
                 TransportControls(
@@ -472,9 +476,10 @@ private fun WaveVisualizer(
         val centerY = size.height / 2f
         val strokeWidth = (size.height * 0.075f).coerceAtLeast(2.dp.toPx())
         val amplitude = size.height * if (playing) 0.38f else 0.22f
-        val sampleCount = 40
+        val layerCount = if (compact) 1 else 3
+        val sampleCount = if (compact) 24 else 40
 
-        for (layer in 0..2) {
+        for (layer in 0 until layerCount) {
             val path = Path()
             val layerPhase = phase * (1f - layer * 0.08f) + layer * 1.65f
             val frequency = 1.65f + layer * 0.16f

@@ -25,6 +25,7 @@ import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.SwitchButton
 import androidx.wear.compose.material3.Text
 import com.wapp.wearmusic.R
+import com.wapp.wearmusic.core.data.model.PlayerStyle
 import com.wapp.wearmusic.presentation.viewmodel.SettingsViewModel
 
 @Composable
@@ -62,6 +63,34 @@ fun SettingsScreen(
                 ListHeader(modifier = Modifier.fillMaxWidth()) {
                     Text(text = stringResource(R.string.settings))
                 }
+            }
+
+            item {
+                ListSubHeader(
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(text = stringResource(R.string.player_appearance)) }
+                )
+            }
+            item {
+                SortOptionButton(
+                    label = stringResource(R.string.player_style_classic),
+                    selected = settings.playerStyle == PlayerStyle.CLASSIC,
+                    onClick = { settingsViewModel.setPlayerStyle(PlayerStyle.CLASSIC) }
+                )
+            }
+            item {
+                SortOptionButton(
+                    label = stringResource(R.string.player_style_neon_wave),
+                    selected = settings.playerStyle == PlayerStyle.NEON_WAVE,
+                    onClick = { settingsViewModel.setPlayerStyle(PlayerStyle.NEON_WAVE) }
+                )
+            }
+            item {
+                SortOptionButton(
+                    label = stringResource(R.string.player_style_compact),
+                    selected = settings.playerStyle == PlayerStyle.COMPACT,
+                    onClick = { settingsViewModel.setPlayerStyle(PlayerStyle.COMPACT) }
+                )
             }
 
             item {

@@ -7,8 +7,15 @@ data class Settings(
     val sortBy: String = "title", // Options: title, artist, album, dateAdded
     val shuffleMode: Boolean = false,
     val repeatMode: RepeatMode = RepeatMode.OFF,
-    val hapticFeedback: Boolean = true
+    val hapticFeedback: Boolean = true,
+    val playerStyle: PlayerStyle = PlayerStyle.NEON_WAVE
 )
+
+enum class PlayerStyle {
+    CLASSIC,
+    NEON_WAVE,
+    COMPACT
+}
 
 enum class RepeatMode {
     OFF,    // No repeat

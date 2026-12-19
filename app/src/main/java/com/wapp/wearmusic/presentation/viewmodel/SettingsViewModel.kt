@@ -11,6 +11,7 @@ import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUp
 import com.wapp.wearmusic.complication.MusicComplicationProvider
 import com.wapp.wearmusic.core.data.model.Settings
 import com.wapp.wearmusic.core.data.model.RepeatMode
+import com.wapp.wearmusic.core.data.model.PlayerStyle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,7 +41,8 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             sortBy = sharedPreferences.getString(KEY_SORT_BY, "title") ?: "title",
             shuffleMode = sharedPreferences.getBoolean(KEY_SHUFFLE_MODE, false),
             repeatMode = loadRepeatMode(),
-            hapticFeedback = sharedPreferences.getBoolean(KEY_HAPTIC_FEEDBACK, true)
+            hapticFeedback = sharedPreferences.getBoolean(KEY_HAPTIC_FEEDBACK, true),
+            playerStyle = loadPlayerStyle()
         )
     }
 
@@ -49,6 +51,13 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         return runCatching {
             RepeatMode.valueOf(saved ?: RepeatMode.OFF.name)
         }.getOrDefault(RepeatMode.OFF)
+    }
+
+    private fun loadPlayerStyle(): PlayerStyle {
+        val saved = sharedPreferences.getString(KEY_PLAYER_STYLE, PlayerStyle.NEON_WAVE.name)
+        return runCatching {
+            PlayerStyle.valueOf(saved ?: PlayerStyle.NEON_WAVE.name)
+        }.getOrDefault(PlayerStyle.NEON_WAVE)
     }
 
     /**
@@ -64,6 +73,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
                 putBoolean(KEY_SHUFFLE_MODE, settings.shuffleMode)
                 putString(KEY_REPEAT_MODE, settings.repeatMode.name)
                 putBoolean(KEY_HAPTIC_FEEDBACK, settings.hapticFeedback)
+                putString(KEY_PLAYER_STYLE, settings.playerStyle.name)
             }
         }
     }
@@ -134,6 +144,12 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         saveSettings(newSettings)
     }
 
+    fun setPlayerStyle(style: PlayerStyle) {
+        val newSettings = _settings.value.copy(playerStyle = style)
+        _settings.value = newSettings
+        saveSettings(newSettings)
+    }
+
     /**
      * Enable or disable complication updates
      */
@@ -161,5 +177,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         private const val KEY_SHUFFLE_MODE = "shuffle_mode"
         private const val KEY_REPEAT_MODE = "repeat_mode"
         private const val KEY_HAPTIC_FEEDBACK = "haptic_feedback"
+        private const val KEY_PLAYER_STYLE = "player_style"
     }
 }

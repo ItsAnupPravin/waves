@@ -20,6 +20,10 @@
 
     <!-- Settings Screen -->
     <string name="settings">Settings</string>
+    <string name="player_appearance">Player appearance</string>
+    <string name="player_style_classic">Classic</string>
+    <string name="player_style_neon_wave">Neon Wave</string>
+    <string name="player_style_compact">Compact</string>
     <string name="auto_play_on_start">Auto-play on start</string>
     <string name="show_album_art">Show album art</string>
     <string name="enable_complication">Enable complication</string>

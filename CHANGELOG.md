@@ -21,3 +21,6 @@
   playback and pauses while playback is paused or the activity is not resumed.
   The debug build compiles and the waveform was observed on the Suunto 7;
   pause/ambient freeze, headphone route, workout, and battery checks remain.
+- Added a local Player appearance selector with Classic, Neon Wave, and Compact
+  styles; the selected style is persisted in watch settings. The updated debug
+  build compiles, but this selector build still needs on-watch verification.

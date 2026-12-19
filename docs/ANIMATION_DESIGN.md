@@ -4,6 +4,16 @@ Branch: `feature/animated-waveform`
 
 Base release: [`v0.1.0-snapshot`](RELEASE_0.1.0-SNAPSHOT.md)
 
+## Player appearance selector
+
+The Settings screen now offers three player styles: Classic (the released
+layout), Neon Wave (animated waveform), and Compact (a shorter static waveform
+with the same transport and mode controls). The selected style is stored in
+the existing local `music_player_settings` preferences. Neon Wave is the default
+for this development branch. The selector and styling code compile, but this
+selector build has not yet been installed or tested on the watch. The released
+app is unchanged.
+
 ## On-watch check — 2026-12-19
 
 - Installed this branch build over the existing Waves package; the Weavelet
