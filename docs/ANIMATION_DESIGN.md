@@ -10,9 +10,7 @@ The Settings screen now offers three player styles: Classic (the released
 layout), Neon Wave (animated waveform), and Compact (a shorter static waveform
 with the same transport and mode controls). The selected style is stored in
 the existing local `music_player_settings` preferences. Neon Wave is the default
-for this development branch. The selector and styling code compile, but this
-selector build has not yet been installed or tested on the watch. The released
-app is unchanged.
+for a fresh install on this development branch. The released app is unchanged.
 
 ## On-watch check — 2026-12-19
 
@@ -35,6 +33,23 @@ app is unchanged.
 The installed branch APK was debug-signed, package `com.itsanuppravin.waves`,
 version code 1. Its local SHA-256 was
 `8b380f9f5de2e0ee78de7b94ebcf6f66a2b1c3a558524967873f510da98f7691`.
+
+## Selector build on-watch check — 2026-12-19
+
+- Installed the selector build as an in-place update with `adb install -r`;
+  the app's local data and the separate Weavelet app were preserved.
+- The Settings page rendered on the Suunto 7 and showed the Classic, Neon Wave,
+  and Compact radio choices. Tapping the visible Neon Wave choice changed the
+  selected indicator from Classic to Neon Wave.
+- Read the app's own `music_player_settings` preference file after selection;
+  it contained `player_style=NEON_WAVE`, confirming the choice was persisted.
+- The watch returned to ambient mode quickly during the player transition, and
+  no track was selected in the player capture. Therefore the change from
+  Classic to Neon Wave was verified in Settings and saved, but the selected
+  visualization was not verified on the playing screen. Compact selection,
+  restart persistence, and rendered comparisons of all styles remain pending.
+- No settings outside Waves were changed. No music, workout, or health data was
+  changed.
 
 ## Mockup direction
 
