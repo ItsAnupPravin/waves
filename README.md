@@ -7,7 +7,8 @@ Waves is an offline music player for Wear OS 2, starting with the Suunto 7
 ## Project status
 
 - The renamed watch source is in this repository. Its application label is
-  **Waves** and its package is `com.itsanuppravin.waves`.
+  **Waves**, its app icon uses the supplied neon wave ring design, and its
+  package is `com.itsanuppravin.waves`.
 - A debug APK builds successfully from this repository. It has not yet been
   installed or functionally tested as Waves. The earlier, separately packaged
   Weavelet adaptation was tested on the watch. The user confirmed
@@ -39,6 +40,9 @@ Waves Watch provides a round-screen library and player, local audio discovery,
 playback service/media session, and Wear OS tile and complication entry points.
 See [`roadmap.md`](roadmap.md) and [`wear-quality-checklist.md`](wear-quality-checklist.md)
 for pending work and validation.
+
+The icon artwork master is [`assets/brand/waves-logo.png`](assets/brand/waves-logo.png);
+Android launcher density variants are generated from it in the app resources.
 
 ## License
 

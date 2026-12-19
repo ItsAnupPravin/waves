@@ -13,7 +13,7 @@
 - Native ABI: `armeabi-v7a`
 - Watch feature and Wear OS standalone metadata: present
 - Merged internet permission: absent
-- APK SHA-256: `af0d0453a7ad8dbd18af6b9d408efec479337dd90d6368f9bf203b79515e5a7e`
+- APK SHA-256 after Waves launcher icon update: `946460ed2a6b4bfb2c5d2411a78134a10d61c9b1bcffee6681d8b3f4c611f87f`
 - Debug signing certificate SHA-256:
   `5efc6b4000c747ba0fcfde624df6be91394251fb722d90a3e41ba1fa121f0779`
 
