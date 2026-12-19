@@ -92,6 +92,13 @@ fun SettingsScreen(
                     onClick = { settingsViewModel.setPlayerStyle(PlayerStyle.COMPACT) }
                 )
             }
+            item {
+                SortOptionButton(
+                    label = stringResource(R.string.player_style_neon_ring),
+                    selected = settings.playerStyle == PlayerStyle.NEON_RING,
+                    onClick = { settingsViewModel.setPlayerStyle(PlayerStyle.NEON_RING) }
+                )
+            }
 
             item {
                 SettingSwitchButton(

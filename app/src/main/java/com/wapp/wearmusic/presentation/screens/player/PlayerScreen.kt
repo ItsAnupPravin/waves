@@ -34,6 +34,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.rotary.onPreRotaryScrollEvent
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -220,7 +222,8 @@ fun PlayerScreen(
                     }
                 },
                 showAlbumArt = showArt,
-                compact = isCompact
+                compact = isCompact,
+                neonRing = playerStyle == PlayerStyle.NEON_RING
             )
             if (volumeHudVisible) {
                 VolumeSideHud(
@@ -242,33 +245,46 @@ fun PlayerScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
-                TrackTimeChip(
-                    value = centerTimeText,
-                    onClick = if (durMs > 0) {
-                        {
-                            timeMode = if (timeMode == TimeMode.ELAPSED) {
-                                TimeMode.REMAINING
-                            } else {
-                                TimeMode.ELAPSED
+                if (playerStyle != PlayerStyle.NEON_RING) {
+                    TrackTimeChip(
+                        value = centerTimeText,
+                        onClick = if (durMs > 0) {
+                            {
+                                timeMode = if (timeMode == TimeMode.ELAPSED) {
+                                    TimeMode.REMAINING
+                                } else {
+                                    TimeMode.ELAPSED
+                                }
+                                if (hapticEnabled) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                                }
                             }
-                            if (hapticEnabled) {
-                                haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                            }
-                        }
-                    } else {
-                        null
-                    },
-                    compact = isCompact
-                )
-                Spacer(Modifier.height(sectionSpacing))
+                        } else {
+                            null
+                        },
+                        compact = isCompact
+                    )
+                    Spacer(Modifier.height(sectionSpacing))
+                }
                 if (playerStyle != PlayerStyle.CLASSIC) {
                     WaveVisualizer(
-                        playing = playing && playerStyle == PlayerStyle.NEON_WAVE,
-                        compact = isCompact || playerStyle == PlayerStyle.COMPACT
+                        playing = playing && (
+                            playerStyle == PlayerStyle.NEON_WAVE || playerStyle == PlayerStyle.NEON_RING
+                        ),
+                        compact = isCompact || playerStyle == PlayerStyle.COMPACT,
+                        logoRibbon = playerStyle == PlayerStyle.NEON_RING
                     )
                     Spacer(Modifier.height(sectionSpacing))
                 }
                 TrackInfo(track = currentTrack, compact = isCompact)
+                if (playerStyle == PlayerStyle.NEON_RING) {
+                    Spacer(Modifier.height(sectionSpacing))
+                    NeonTrackProgress(
+                        positionMs = posMs,
+                        durationMs = durMs,
+                        onSeek = viewModel::seekTo
+                    )
+                }
                 Spacer(Modifier.height(sectionSpacing))
                 TransportControls(
                     playing  = playing,
@@ -373,7 +389,8 @@ private fun PlayerBackdrop(
     track: Track,
     progressProvider: () -> Float,
     showAlbumArt: Boolean,
-    compact: Boolean
+    compact: Boolean,
+    neonRing: Boolean
 ) {
     val ctx = LocalContext.current
     val edgePadding = CircularProgressIndicatorDefaults.FullScreenPadding
@@ -418,17 +435,21 @@ private fun PlayerBackdrop(
                 )
         )
 
-        CircularProgressIndicator(
-            progress = progressProvider,
-            strokeWidth = strokeWidth,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(edgePadding),
-            colors = ProgressIndicatorDefaults.colors(
-                indicatorColor = indicatorColor,
-                trackColor = trackColor
+        if (neonRing) {
+            NeonRingProgress(progressProvider = progressProvider, compact = compact)
+        } else {
+            CircularProgressIndicator(
+                progress = progressProvider,
+                strokeWidth = strokeWidth,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(edgePadding),
+                colors = ProgressIndicatorDefaults.colors(
+                    indicatorColor = indicatorColor,
+                    trackColor = trackColor
+                )
             )
-        )
+        }
     }
 }
 
@@ -439,7 +460,8 @@ private fun PlayerBackdrop(
 @Composable
 private fun WaveVisualizer(
     playing: Boolean,
-    compact: Boolean
+    compact: Boolean,
+    logoRibbon: Boolean = false
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     var screenResumed by remember(lifecycleOwner) {
@@ -476,25 +498,26 @@ private fun WaveVisualizer(
         val centerY = size.height / 2f
         val strokeWidth = (size.height * 0.075f).coerceAtLeast(2.dp.toPx())
         val amplitude = size.height * if (playing) 0.38f else 0.22f
-        val layerCount = if (compact) 1 else 3
+        val layerCount = if (logoRibbon) 3 else if (compact) 1 else 3
         val sampleCount = if (compact) 24 else 40
 
         for (layer in 0 until layerCount) {
             val path = Path()
-            val layerPhase = phase * (1f - layer * 0.08f) + layer * 1.65f
-            val frequency = 1.65f + layer * 0.16f
+            val layerPhase = phase * (1f - layer * 0.08f) + layer * if (logoRibbon) 2.45f else 1.65f
+            val frequency = if (logoRibbon) 1.9f + layer * 0.12f else 1.65f + layer * 0.16f
+            val ribbonAmplitude = if (logoRibbon) size.height * 0.43f else amplitude
 
             for (sample in 0..sampleCount) {
                 val xFraction = sample.toFloat() / sampleCount
                 val envelope = sin(xFraction * PI).toFloat()
                 val angle = (xFraction * frequency * 2f * PI.toFloat() + layerPhase).toDouble()
                 val wave = sin(angle).toFloat()
-                val y = centerY + wave * amplitude * envelope
+                val y = centerY + wave * ribbonAmplitude * envelope
                 val x = xFraction * size.width
                 if (sample == 0) path.moveTo(x, y) else path.lineTo(x, y)
             }
 
-            val alpha = 0.42f + layer * 0.22f
+            val alpha = if (logoRibbon) 0.46f + layer * 0.16f else 0.42f + layer * 0.22f
             val waveBrush = Brush.horizontalGradient(
                 colors = listOf(
                     Color(0xFF087CFF).copy(alpha = alpha),
@@ -502,17 +525,147 @@ private fun WaveVisualizer(
                     Color(0xFF137BFF).copy(alpha = alpha)
                 )
             )
+            if (logoRibbon) {
+                val ribbon = Path()
+                val ribbonHalfWidth = size.height * (0.10f - layer * 0.012f)
+                for (sample in 0..sampleCount) {
+                    val xFraction = sample.toFloat() / sampleCount
+                    val envelope = sin(xFraction * PI).toFloat()
+                    val angle = (xFraction * frequency * 2f * PI.toFloat() + layerPhase).toDouble()
+                    val waveY = centerY + sin(angle).toFloat() * ribbonAmplitude * envelope
+                    val y = waveY - ribbonHalfWidth * envelope
+                    val x = xFraction * size.width
+                    if (sample == 0) ribbon.moveTo(x, y) else ribbon.lineTo(x, y)
+                }
+                for (sample in sampleCount downTo 0) {
+                    val xFraction = sample.toFloat() / sampleCount
+                    val envelope = sin(xFraction * PI).toFloat()
+                    val angle = (xFraction * frequency * 2f * PI.toFloat() + layerPhase).toDouble()
+                    val waveY = centerY + sin(angle).toFloat() * ribbonAmplitude * envelope
+                    val y = waveY + ribbonHalfWidth * envelope
+                    ribbon.lineTo(xFraction * size.width, y)
+                }
+                ribbon.close()
+                drawPath(ribbon, waveBrush)
+            }
             drawPath(
                 path = path,
                 color = Color(0xFF00DFFF).copy(alpha = alpha * 0.16f),
-                style = Stroke(width = strokeWidth * 3f, cap = StrokeCap.Round)
+                style = Stroke(width = strokeWidth * if (logoRibbon) 2.3f else 3f, cap = StrokeCap.Round)
             )
             drawPath(
                 path = path,
                 brush = waveBrush,
+                style = Stroke(width = strokeWidth * if (logoRibbon) 1.35f else 1f, cap = StrokeCap.Round)
+            )
+        }
+    }
+}
+
+/** Blue-to-cyan segmented progress ring inspired by the supplied Waves mark. */
+@Composable
+private fun NeonRingProgress(
+    progressProvider: () -> Float,
+    compact: Boolean
+) {
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        val center = Offset(size.width / 2f, size.height / 2f)
+        val radius = size.minDimension / 2f - 10.dp.toPx()
+        val strokeWidth = if (compact) 1.5.dp.toPx() else 2.2.dp.toPx()
+        val progress = progressProvider().coerceIn(0f, 1f)
+        val segments = 72
+        val segmentSweep = 2.5f
+        val segmentStep = 360f / segments
+
+        drawCircle(
+            color = Color(0xFF06223B).copy(alpha = 0.72f),
+            radius = radius,
+            center = center,
+            style = Stroke(width = strokeWidth * 0.72f)
+        )
+
+        for (index in 0 until segments) {
+            val fraction = index.toFloat() / segments
+            val active = fraction < progress
+            val color = when {
+                !active -> Color(0xFF075078).copy(alpha = 0.56f)
+                fraction < 0.5f -> Color(0xFF078BFF)
+                else -> Color(0xFF00E8F2)
+            }
+            drawArc(
+                color = color,
+                startAngle = -90f + index * segmentStep,
+                sweepAngle = segmentSweep,
+                useCenter = false,
+                topLeft = Offset(center.x - radius, center.y - radius),
+                size = androidx.compose.ui.geometry.Size(radius * 2f, radius * 2f),
                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
         }
+    }
+}
+
+@Composable
+private fun NeonTrackProgress(
+    positionMs: Long,
+    durationMs: Long,
+    onSeek: (Long) -> Unit
+) {
+    val progress = if (durationMs > 0L) {
+        (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth(0.84f),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(formatTime(positionMs), style = MaterialTheme.typography.labelSmall)
+        Canvas(
+            modifier = Modifier
+                .weight(1f)
+                .height(16.dp)
+                .pointerInput(durationMs) {
+                    detectTapGestures { tap ->
+                        if (durationMs > 0L && size.width > 0) {
+                            onSeek((durationMs * (tap.x / size.width).coerceIn(0f, 1f)).toLong())
+                        }
+                    }
+                }
+        ) {
+            val centerY = size.height / 2f
+            val startX = 0f
+            val endX = size.width
+            val progressX = endX * progress
+            val stroke = 2.dp.toPx()
+            drawLine(
+                color = Color(0xFF29404C),
+                start = Offset(startX, centerY),
+                end = Offset(endX, centerY),
+                strokeWidth = stroke,
+                cap = StrokeCap.Round
+            )
+            if (progressX > 0f) {
+                drawLine(
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(Color(0xFF078BFF), Color(0xFF00E8F2)),
+                        startX = startX,
+                        endX = progressX.coerceAtLeast(1f)
+                    ),
+                    start = Offset(startX, centerY),
+                    end = Offset(progressX, centerY),
+                    strokeWidth = stroke,
+                    cap = StrokeCap.Round
+                )
+            }
+            drawCircle(
+                color = Color.White,
+                radius = 4.dp.toPx(),
+                center = Offset(progressX.coerceIn(0f, endX), centerY)
+            )
+        }
+        Text(formatTime(durationMs), style = MaterialTheme.typography.labelSmall)
     }
 }
 

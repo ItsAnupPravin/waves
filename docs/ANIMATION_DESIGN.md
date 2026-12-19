@@ -6,11 +6,12 @@ Base release: [`v0.1.0-snapshot`](RELEASE_0.1.0-SNAPSHOT.md)
 
 ## Player appearance selector
 
-The Settings screen now offers three player styles: Classic (the released
-layout), Neon Wave (animated waveform), and Compact (a shorter static waveform
-with the same transport and mode controls). The selected style is stored in
-the existing local `music_player_settings` preferences. Neon Wave is the default
-for a fresh install on this development branch. The released app is unchanged.
+The Settings screen offers four player styles: Classic (the released layout),
+Neon Wave (animated waveform), Compact (short static waveform), and Neon Ring
+(the new logo/GIF inspired ring, ribbon waveform, and seek bar). The selected
+style is stored in the existing local `music_player_settings` preferences.
+Neon Wave remains the default for fresh installs on this development branch.
+The released app is unchanged.
 
 ## On-watch check — 2026-12-19
 
@@ -43,25 +44,26 @@ version code 1. Its local SHA-256 was
   selected indicator from Classic to Neon Wave.
 - Read the app's own `music_player_settings` preference file after selection;
   it contained `player_style=NEON_WAVE`, confirming the choice was persisted.
-- The watch returned to ambient mode quickly during the player transition, and
-  no track was selected in the player capture. Therefore the change from
-  Classic to Neon Wave was verified in Settings and saved, but the selected
-  visualization was not verified on the playing screen. Compact selection,
-  restart persistence, and rendered comparisons of all styles remain pending.
+- On 2026-12-20, the user confirmed that the selected Neon Wave style renders
+  on the playing screen. The watch preference file contained
+  `player_style=NEON_WAVE` after selection.
+- Compact selection and persistence across a restart remain pending. The new
+  Neon Ring style has not yet been installed or verified on the watch.
 - No settings outside Waves were changed. No music, workout, or health data was
   changed.
 
 ## Mockup direction
 
-The supplied GIF shows a cyan/blue flowing waveform above the track title and
-a circular player layout with playback controls. The current player already
-has a circular track-progress ring and transport/shuffle/repeat controls. This
-revision adds a layered waveform between elapsed time and track information.
+The supplied logo and GIF show a blue-to-cyan outer ring, dotted progress
+accents, and interwoven ribbon waves above the track title. Neon Ring follows
+that composition with a segmented circular progress border, a layered ribbon
+waveform, and a tappable elapsed/total progress bar. It keeps the existing
+transport, shuffle, and repeat controls.
 
 ## Implementation
 
-- Draw three neon wave paths with Jetpack Compose Canvas; do not decode or ship
-  the 414×414 GIF as a runtime animation.
+- Draw the waveforms and segmented ring with Jetpack Compose Canvas; do not
+  decode or ship the GIF as a runtime animation.
 - Advance the visual phase at about 12.5 updates per second while playback is
   active and the player activity is resumed.
 - Freeze the animation when paused or when the activity leaves the foreground.

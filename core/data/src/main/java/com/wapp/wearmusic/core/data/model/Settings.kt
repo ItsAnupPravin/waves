@@ -14,7 +14,8 @@ data class Settings(
 enum class PlayerStyle {
     CLASSIC,
     NEON_WAVE,
-    COMPACT
+    COMPACT,
+    NEON_RING
 }
 
 enum class RepeatMode {

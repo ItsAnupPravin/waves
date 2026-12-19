@@ -23,4 +23,6 @@
   pause/ambient freeze, headphone route, workout, and battery checks remain.
 - Added a local Player appearance selector with Classic, Neon Wave, and Compact
   styles; the selected style is persisted in watch settings. The updated debug
-  build compiles, but this selector build still needs on-watch verification.
+  build was installed, and Neon Wave selection was confirmed on the watch.
+- Added the Neon Ring appearance with the supplied blue/cyan ring and layered
+  wave direction, plus a tappable track progress line. It needs on-watch review.
