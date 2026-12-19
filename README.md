@@ -22,6 +22,20 @@ Waves is an offline music player for Wear OS 2, starting with the Suunto 7
   watch. The current source has no internet permission and does not require an
   account or streaming subscription.
 
+## Released snapshot
+
+The tested preview is [Waves 0.1.0 snapshot](https://github.com/ItsAnupPravin/waves/releases/tag/v0.1.0-snapshot).
+Its as-built behavior, known limits, checksum, and watch screenshots are
+documented in [`docs/RELEASE_0.1.0-SNAPSHOT.md`](docs/RELEASE_0.1.0-SNAPSHOT.md).
+
+### Watch screenshots
+
+These are captures from the released app running on the Suunto 7.
+
+| Home | Local library | Player |
+| --- | --- | --- |
+| ![Waves home screen](docs/screenshots/waves-home.png) | ![Waves library screen](docs/screenshots/waves-library.png) | ![Waves player screen](docs/screenshots/waves-player-paused.png) |
+
 ## Build the watch app
 
 Requirements: Android Studio or a compatible JDK/Android SDK setup. The project
@@ -32,9 +46,10 @@ See [`docs/BUILD.md`](docs/BUILD.md) for the recorded build metadata.
 ./gradlew :app:assembleDebug
 ```
 
-The resulting debug APK is under `app/build/outputs/apk/debug/`. Do not install
-it on a watch until the artifact's package, SDK levels, permissions, signature,
-and checksum have been reviewed and the specific installation is approved.
+The resulting debug APK is under `app/build/outputs/apk/debug/`. It is not
+automatically included in Git; use the pre-release link above for the
+debug-signed preview. Review the package, permissions, and checksum before
+installing any newly built APK.
 
 ## Current watch scope
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.1.0-snapshot — 2026-12-19
 
 - Started a separate Waves project from the Apache-2.0 Weavelet v1.3.5 source.
 - Renamed the watch app label and selected a Waves-specific package ID.
@@ -11,3 +11,9 @@
   verified local-track discovery plus active media-session playback in the
   background with the screen asleep. ADB confirmed an active Bluetooth A2DP
   output route. See `docs/DEVICE_VERIFICATION.md`.
+- Published the debug-signed APK and SHA-256 checksum as a GitHub pre-release.
+- Added Suunto 7 screenshots for the home, local library, and player screens.
+
+## Unreleased
+
+- No changes yet.
