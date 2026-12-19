@@ -13,6 +13,8 @@
 - [ ] Verify playback using the watch notification and tile; measure longer
   playback battery consumption and stability.
 - [x] Replace inherited generic launcher artwork with Waves branding.
+- [ ] Review and test the animated waveform revision on the Suunto 7 before
+  considering a new release.
 
 ## P1 — Pixel companion app
 

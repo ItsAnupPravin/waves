@@ -31,6 +31,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.rotary.onPreRotaryScrollEvent
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -45,6 +47,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -66,6 +71,8 @@ import com.wapp.wearmusic.core.data.model.Track
 import com.wapp.wearmusic.presentation.viewmodel.MusicPlayerViewModel
 import com.wapp.wearmusic.presentation.viewmodel.SettingsViewModel
 import kotlin.math.min
+import kotlin.math.PI
+import kotlin.math.sin
 import kotlinx.coroutines.delay
 
 /* -------------------------------------------------------------------------- */
@@ -252,6 +259,11 @@ fun PlayerScreen(
                     compact = isCompact
                 )
                 Spacer(Modifier.height(sectionSpacing))
+                WaveVisualizer(
+                    playing = playing,
+                    compact = isCompact
+                )
+                Spacer(Modifier.height(sectionSpacing))
                 TrackInfo(track = currentTrack, compact = isCompact)
                 Spacer(Modifier.height(sectionSpacing))
                 TransportControls(
@@ -413,6 +425,89 @@ private fun PlayerBackdrop(
                 trackColor = trackColor
             )
         )
+    }
+}
+
+/**
+ * Lightweight decorative waveform inspired by the Waves player mockup.
+ * It follows the playback state but does not analyze audio samples.
+ */
+@Composable
+private fun WaveVisualizer(
+    playing: Boolean,
+    compact: Boolean
+) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var screenResumed by remember(lifecycleOwner) {
+        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> screenResumed = true
+                Lifecycle.Event.ON_PAUSE,
+                Lifecycle.Event.ON_STOP -> screenResumed = false
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    var phase by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(playing, screenResumed) {
+        if (playing && screenResumed) {
+            while (true) {
+                phase = (phase + 0.18f) % (2f * PI.toFloat())
+                delay(80L)
+            }
+        }
+    }
+
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth(0.78f)
+            .height(if (compact) 30.dp else 36.dp)
+    ) {
+        val centerY = size.height / 2f
+        val strokeWidth = (size.height * 0.075f).coerceAtLeast(2.dp.toPx())
+        val amplitude = size.height * if (playing) 0.38f else 0.22f
+        val sampleCount = 40
+
+        for (layer in 0..2) {
+            val path = Path()
+            val layerPhase = phase * (1f - layer * 0.08f) + layer * 1.65f
+            val frequency = 1.65f + layer * 0.16f
+
+            for (sample in 0..sampleCount) {
+                val xFraction = sample.toFloat() / sampleCount
+                val envelope = sin(xFraction * PI).toFloat()
+                val angle = (xFraction * frequency * 2f * PI.toFloat() + layerPhase).toDouble()
+                val wave = sin(angle).toFloat()
+                val y = centerY + wave * amplitude * envelope
+                val x = xFraction * size.width
+                if (sample == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+
+            val alpha = 0.42f + layer * 0.22f
+            val waveBrush = Brush.horizontalGradient(
+                colors = listOf(
+                    Color(0xFF087CFF).copy(alpha = alpha),
+                    Color(0xFF00E8FF).copy(alpha = alpha),
+                    Color(0xFF137BFF).copy(alpha = alpha)
+                )
+            )
+            drawPath(
+                path = path,
+                color = Color(0xFF00DFFF).copy(alpha = alpha * 0.16f),
+                style = Stroke(width = strokeWidth * 3f, cap = StrokeCap.Round)
+            )
+            drawPath(
+                path = path,
+                brush = waveBrush,
+                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+            )
+        }
     }
 }
 
