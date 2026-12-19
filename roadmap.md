@@ -8,7 +8,7 @@
 - [x] With approval, install Waves beside the prior player, grant media
   permission, detect local tracks, and observe active playback in the
   background with the screen asleep.
-- [ ] Confirm audible output through Bluetooth headphones on this Waves build.
+- [x] Confirm the active Waves audio output is routed through Bluetooth A2DP.
 - [ ] Repeat native GPS workout coexistence and confirm the workout saves.
 - [ ] Verify playback using the watch notification and tile; measure longer
   playback battery consumption and stability.

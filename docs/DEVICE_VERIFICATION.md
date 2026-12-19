@@ -13,7 +13,7 @@ The user approved installation and granted Android's local media permission.
 | Playback session | Pass | Android MediaSession reported Waves active, `state=3`, `speed=1.0`, and track metadata |
 | Background playback | Pass | Playback position advanced after returning to the watch face |
 | Screen-asleep playback | Pass | Playback state remained `state=3` after display sleep; playback position advanced |
-| Bluetooth headphone output | Pending user confirmation | A2DP device type is present in audio policy; this alone does not prove audible route/output |
+| Bluetooth audio route | Pass | While Waves was playing, `dumpsys media.audio_flinger` reported active output device `AUDIO_DEVICE_OUT_BLUETOOTH_A2DP`; physical listening was not independently observed |
 | Playback with phone disconnected / internet unavailable | Not separately tested | APK has no internet permission and declares Wear OS standalone |
 | Playback during native Suunto GPS workout, then workout save | Not retested for the Waves package | Prior Weavelet package had user-confirmed results; not counted for Waves |
 | Shuffle/repeat, notification touch, long battery/endurance | Pending | Not retested in this installation |

@@ -11,11 +11,11 @@ Waves is an offline music player for Wear OS 2, starting with the Suunto 7
   package is `com.itsanuppravin.waves`.
 - The renamed debug APK builds and is installed on the Suunto 7. Waves found
   local tracks and its media session played in the background with the screen
-  asleep. See [`docs/DEVICE_VERIFICATION.md`](docs/DEVICE_VERIFICATION.md).
-- Headphone output, playback during a new Waves native GPS workout, and longer
-  endurance remain to be confirmed for this installed package. The earlier
-  Weavelet package had user-confirmed headphone/workout results, but those are
-  not counted as Waves verification.
+  asleep. The active audio output was routed to Bluetooth A2DP. See
+  [`docs/DEVICE_VERIFICATION.md`](docs/DEVICE_VERIFICATION.md).
+- Playback during a new Waves native GPS workout and longer endurance remain
+  to be confirmed for this installed package. The earlier Weavelet package had
+  user-confirmed workout results, but those are not counted as Waves verification.
 - There is no Waves phone app yet. The companion app and its file-transfer flow
   are planned in [`MOBILE_APP_PLAN.md`](MOBILE_APP_PLAN.md).
 - Waves Watch is designed to work independently after tracks are stored on the

@@ -9,4 +9,5 @@
 - Built the renamed Waves debug APK; package metadata and signing were checked.
   Installed it on the Suunto 7 after approval, granted local media access, and
   verified local-track discovery plus active media-session playback in the
-  background with the screen asleep. See `docs/DEVICE_VERIFICATION.md`.
+  background with the screen asleep. ADB confirmed an active Bluetooth A2DP
+  output route. See `docs/DEVICE_VERIFICATION.md`.
