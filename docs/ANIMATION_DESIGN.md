@@ -4,6 +4,28 @@ Branch: `feature/animated-waveform`
 
 Base release: [`v0.1.0-snapshot`](RELEASE_0.1.0-SNAPSHOT.md)
 
+## On-watch check — 2026-12-19
+
+- Installed this branch build over the existing Waves package; the Weavelet
+  app and stored Waves data were left in place.
+- The animated player rendered on the Suunto 7 circular display. Consecutive
+  foreground captures showed the wave shape changing while a local track was
+  playing. A sample capture is in
+  [`screenshots/waves-animated-player.png`](screenshots/waves-animated-player.png).
+- The media session reported playing (`state=3`, `speed=1.0`) in the player,
+  then continued advancing after Waves was backgrounded and the display slept.
+- A system media-pause event moved the session to paused (`state=2`) and the
+  player showed its Play control. A stable paired capture proving the wave
+  freezes while paused was not obtained because the watch entered ambient mode
+  between frames.
+- At the end of the run the active audio output was the watch speaker. Bluetooth
+  headphone routing, native GPS workout coexistence, and animation battery
+  impact remain unverified for this branch.
+
+The installed branch APK was debug-signed, package `com.itsanuppravin.waves`,
+version code 1. Its local SHA-256 was
+`8b380f9f5de2e0ee78de7b94ebcf6f66a2b1c3a558524967873f510da98f7691`.
+
 ## Mockup direction
 
 The supplied GIF shows a cyan/blue flowing waveform above the track title and
@@ -22,13 +44,15 @@ revision adds a layered waveform between elapsed time and track information.
   spectrum, and does not request microphone access or analyze audio samples.
 - Reuse existing Compose and graphics dependencies; no new library is required.
 
-## Validation still required
+## Validation status
 
-- The branch compiles with `:app:assembleDebug`; the new APK has not been
-  installed or visually checked on the watch.
-- Inspect layout fit on the Suunto 7's circular screen.
-- Install only after separate approval and check animation, player controls,
-  screen-off behavior, and coexistence with a native Suunto workout.
-- Measure battery impact over a representative playback session before release.
+- Passed: debug build, installation, visible layout, and observed waveform motion
+  during foreground playback.
+- Passed: media session continued while the app was backgrounded and the screen
+  slept.
+- Pending: confirm visually that the wave freezes when paused and confirm
+  animation stops in ambient mode.
+- Pending: Bluetooth headphone route, native Suunto GPS workout coexistence,
+  and a representative animation battery measurement.
 
 No animation result is included in the released `0.1.0-snapshot` APK.

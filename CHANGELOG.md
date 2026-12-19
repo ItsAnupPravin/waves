@@ -19,4 +19,5 @@
 - Started the animated player revision on `feature/animated-waveform`.
 - Added a lightweight Compose Canvas waveform that animates during foreground
   playback and pauses while playback is paused or the activity is not resumed.
-  The debug build compiles; on-watch layout and battery checks are still pending.
+  The debug build compiles and the waveform was observed on the Suunto 7;
+  pause/ambient freeze, headphone route, workout, and battery checks remain.
