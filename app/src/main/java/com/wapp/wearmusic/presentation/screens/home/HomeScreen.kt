@@ -1,35 +1,36 @@
 package com.wapp.wearmusic.presentation.screens.home
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.foundation.requestFocusOnHierarchyActive
-import androidx.wear.compose.foundation.rotary.RotaryScrollableDefaults
-import androidx.wear.compose.foundation.rotary.rotaryScrollable
-import androidx.wear.compose.material3.Button
-import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
+import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
+import androidx.wear.compose.foundation.lazy.itemsIndexed
 import androidx.wear.compose.material3.Icon
-import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import com.wapp.wearmusic.R
+import com.wapp.wearmusic.presentation.components.curvedListItem
 
 /**
  * Home screen that serves as the entry point to the app
@@ -43,101 +44,63 @@ fun HomeScreen(
     onSettingsClick: () -> Unit,
     onAboutClick: () -> Unit
 ) {
-    val scrollState = rememberScrollState()
-    val focusRequester = remember { FocusRequester() }
-    val rotaryBehavior = RotaryScrollableDefaults.behavior(scrollState)
+    val scrollState = rememberScalingLazyListState()
     val configuration = LocalConfiguration.current
     val minScreenDp = minOf(configuration.screenWidthDp, configuration.screenHeightDp)
     val compact = minScreenDp <= 220
     val horizontalPadding = if (compact) 8.dp else 12.dp
-    val actionWidth = if (compact) 0.9f else 0.84f
+    val actions = buildList {
+        if (showNowPlaying) add(Triple(stringResource(R.string.now_playing), Icons.Default.PlayArrow, onNowPlayingClick))
+        add(Triple(stringResource(R.string.music_library), Icons.Default.MusicNote, onLibraryClick))
+        add(Triple(stringResource(R.string.settings), Icons.Default.Settings, onSettingsClick))
+        add(Triple(stringResource(R.string.about), Icons.Default.Info, onAboutClick))
+    }
 
     ScreenScaffold(
         scrollState = scrollState
     ) { contentPadding ->
-        Column(
+        ScalingLazyColumn(
+            state = scrollState,
+            contentPadding = contentPadding,
             modifier = Modifier
                 .fillMaxSize()
                 .requestFocusOnHierarchyActive()
-                .rotaryScrollable(
-                    behavior = rotaryBehavior,
-                    focusRequester = focusRequester
-                )
-                .verticalScroll(scrollState)
-                .padding(contentPadding)
                 .padding(horizontal = horizontalPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp)
+            verticalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 5.dp),
+            autoCentering = null
         ) {
-            ListHeader(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleLarge,
-                    textAlign = TextAlign.Center
-                )
+            itemsIndexed(actions) { index, (label, icon, onClick) ->
+                RowItem(label, icon, compact, Modifier.curvedListItem(scrollState, index), onClick)
             }
-
-            if (showNowPlaying) {
-                Button(
-                    onClick = onNowPlayingClick,
-                    modifier = Modifier.fillMaxWidth(actionWidth),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.PlayArrow,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(stringResource(R.string.now_playing))
-                }
-            }
-
-            HomeActionButton(
-                label = stringResource(R.string.music_library),
-                onClick = onLibraryClick,
-                widthFraction = actionWidth,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            )
-
-            HomeActionButton(
-                label = stringResource(R.string.settings),
-                onClick = onSettingsClick,
-                widthFraction = actionWidth,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                )
-            )
-
-            HomeActionButton(
-                label = stringResource(R.string.about),
-                onClick = onAboutClick,
-                widthFraction = actionWidth
-            )
         }
     }
 }
 
 @Composable
-private fun HomeActionButton(
+private fun RowItem(
     label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    compact: Boolean,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
-    widthFraction: Float,
-    colors: androidx.wear.compose.material3.ButtonColors = ButtonDefaults.buttonColors()
 ) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth(widthFraction)
-            .padding(vertical = 1.dp),
-        colors = colors
+    androidx.compose.foundation.layout.Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = if (compact) 18.dp else 22.dp, vertical = if (compact) 5.dp else 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 15.dp)
     ) {
-        Text(label)
+        Box(
+            modifier = Modifier.size(if (compact) 34.dp else 40.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(if (compact) 19.dp else 22.dp))
+        }
+        Text(label, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
     }
 }

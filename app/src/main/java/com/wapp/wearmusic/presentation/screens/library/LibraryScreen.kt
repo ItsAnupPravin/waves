@@ -3,6 +3,7 @@ package com.wapp.wearmusic.presentation.screens.library
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
@@ -52,6 +53,7 @@ import com.wapp.wearmusic.presentation.viewmodel.MusicPlayerUiState
 import com.wapp.wearmusic.presentation.viewmodel.MusicPlayerViewModel
 import com.wapp.wearmusic.presentation.viewmodel.PaginationState
 import com.wapp.wearmusic.presentation.viewmodel.SettingsViewModel
+import com.wapp.wearmusic.presentation.components.curvedListItem
 import com.wapp.wearmusic.presentation.screens.ErrorScreen
 import com.wapp.wearmusic.presentation.screens.LoadingScreen
 import com.wapp.wearmusic.presentation.screens.EmptyLibraryScreen
@@ -304,13 +306,14 @@ fun LibraryScreen(
                                 itemsIndexed(
                                     items = trackResults,
                                     key = { _, track -> track.id }
-                                ) { _, track ->
+                                ) { index, track ->
                                     TrackItem(
                                         track = track,
                                         showAlbumArt = showArt,
                                         isPlaying = track.id == currentTrackId,
                                         compact = compact,
                                         itemWidthFraction = trackItemWidthFraction,
+                                        rowModifier = Modifier.curvedListItem(listState, index + 3),
                                         onClick = {
                                             if (query.isBlank()) {
                                                 val index = tracks.indexOfFirst { it.id == track.id }
@@ -358,11 +361,12 @@ fun LibraryScreen(
                                     itemsIndexed(
                                         items = artistResults,
                                         key = { _, artist -> artist.id }
-                                    ) { _, artist ->
+                                    ) { index, artist ->
                                         ArtistItem(
                                             artist = artist,
                                             compact = compact,
                                             itemWidthFraction = trackItemWidthFraction,
+                                            rowModifier = Modifier.curvedListItem(listState, index + 3),
                                             onClick = {
                                                 selectedArtistId = artist.id
                                                 selectedArtistName = artist.name
@@ -416,6 +420,7 @@ fun LibraryScreen(
                                             isPlaying = track.id == currentTrackId,
                                             compact = compact,
                                             itemWidthFraction = trackItemWidthFraction,
+                                            rowModifier = Modifier.curvedListItem(listState, index + 4),
                                             onClick = { onPlayArtistTrack(artistTrackResults, index) }
                                         )
                                     }
@@ -454,8 +459,7 @@ private fun SearchBox(
     val kb = LocalSoftwareKeyboardController.current
     Box(
         modifier
-            .background(MaterialTheme.colorScheme.primaryDim, CircleShape)
-            .padding(horizontal = if (compact) 8.dp else 10.dp, vertical = if (compact) 6.dp else 8.dp)
+            .padding(horizontal = if (compact) 8.dp else 10.dp, vertical = if (compact) 4.dp else 5.dp)
     ) {
         if (query.isBlank()) {
             Text(
@@ -535,27 +539,14 @@ private fun ModeChip(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val backgroundColor = if (selected) {
-        MaterialTheme.colorScheme.primaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
-    }
     val contentColor = if (selected) {
-        MaterialTheme.colorScheme.onPrimaryContainer
+        MaterialTheme.colorScheme.primary
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    val borderColor = if (selected) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
-    } else {
-        MaterialTheme.colorScheme.outlineVariant
     }
 
     Box(
         modifier = modifier
-            .clip(CircleShape)
-            .border(width = 1.dp, color = borderColor, shape = CircleShape)
-            .background(backgroundColor)
             .clickable(onClick = onClick)
             .padding(
                 horizontal = if (compact) 8.dp else 10.dp,
@@ -577,23 +568,27 @@ private fun ArtistItem(
     artist: ArtistSummary,
     compact: Boolean,
     itemWidthFraction: Float,
+    rowModifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Card(
-        onClick = onClick,
-        modifier = Modifier
+    Row(
+        modifier = rowModifier
             .fillMaxWidth(itemWidthFraction)
-            .padding(vertical = 2.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.9f)
-        )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = if (compact) 5.dp else 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 12.dp)
     ) {
+        Box(Modifier.size(if (compact) 34.dp else 38.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.MusicNote, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        }
         Column(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.weight(1f)
         ) {
             Text(
                 text = artist.name,
                 style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -618,32 +613,20 @@ private fun ArtistHeader(
     itemWidthFraction: Float,
     onBackToArtists: () -> Unit
 ) {
-    OutlinedCard(
-        onClick = onBackToArtists,
+    Row(
         modifier = Modifier
             .fillMaxWidth(itemWidthFraction)
-            .padding(bottom = 4.dp),
-        colors = CardDefaults.outlinedCardColors()
+            .clickable(onClick = onBackToArtists)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(
-                text = stringResource(R.string.all_artists),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(Modifier.height(if (compact) 2.dp else 4.dp))
-            ListSubHeader(
-                modifier = Modifier.fillMaxWidth(),
-                label = {
-                    Text(
-                        text = artistName,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            )
+        Box(Modifier.size(if (compact) 30.dp else 34.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.MusicNote, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.all_artists), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            Text(artistName, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -655,6 +638,7 @@ private fun TrackItem(
     isPlaying: Boolean,
     compact: Boolean,
     itemWidthFraction: Float,
+    rowModifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     val artistColor = if (isPlaying) {
@@ -663,31 +647,15 @@ private fun TrackItem(
         MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
     }
 
-    val cardColors = if (isPlaying) {
-        CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.9f),
-            titleColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            subtitleColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-        )
-    } else {
-        CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.9f)
-        )
-    }
-
-    Card(
-        onClick = onClick,
-        modifier = Modifier
+    Row(
+        modifier = rowModifier
             .fillMaxWidth(itemWidthFraction)
-            .padding(vertical = 2.dp),
-        colors = cardColors
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = if (compact) 4.dp else 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 9.dp else 11.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (showAlbumArt) {
+            if (showAlbumArt && track.albumArtUri != null) {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
                         .data(track.albumArtUri)
@@ -698,11 +666,14 @@ private fun TrackItem(
                     contentDescription = stringResource(R.string.album_art_for, track.title),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(if (compact) 34.dp else 38.dp)
+                        .size(if (compact) 34.dp else 40.dp)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                 )
-                Spacer(Modifier.width(if (compact) 10.dp else 12.dp))
+            } else {
+                Box(Modifier.size(if (compact) 34.dp else 40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.MusicNote, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(21.dp))
+                }
             }
 
             Column(
@@ -712,6 +683,7 @@ private fun TrackItem(
                 Text(
                     text = track.title,
                     style = MaterialTheme.typography.titleMedium,
+                    color = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -733,6 +705,5 @@ private fun TrackItem(
                     modifier = Modifier.size(16.dp)
                 )
             }
-        }
     }
 }

@@ -38,6 +38,7 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import com.wapp.wearmusic.R
+import com.wapp.wearmusic.presentation.components.curvedListItem
 
 /**
  * About screen that shows information about the app
@@ -102,7 +103,7 @@ fun AboutScreen(
 
             item {
                 Column(
-                    modifier = Modifier
+                    modifier = Modifier.curvedListItem(listState, 1)
                         .fillMaxWidth()
                         .padding(top = if (compact) 6.dp else 10.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -141,14 +142,14 @@ fun AboutScreen(
             item {
                 SurfaceInfo(
                     text = stringResource(R.string.about_description),
-                    modifier = Modifier.fillMaxWidth(0.86f)
+                    modifier = Modifier.curvedListItem(listState, 2).fillMaxWidth(0.86f)
                 )
             }
 
             item {
                 SurfaceInfo(
                     text = versionLabel,
-                    modifier = Modifier.fillMaxWidth(0.8f)
+                    modifier = Modifier.curvedListItem(listState, 3).fillMaxWidth(0.8f)
                 )
             }
 
@@ -158,7 +159,7 @@ fun AboutScreen(
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier
+                    modifier = Modifier.curvedListItem(listState, 4)
                         .fillMaxWidth(0.86f)
                         .padding(top = 2.dp)
                 )
@@ -173,13 +174,7 @@ private fun SurfaceInfo(
     text: String,
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.9f))
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        contentAlignment = Alignment.Center
-    ) {
+    Box(modifier = modifier.padding(horizontal = 10.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
         Text(
             text = text,
             style = MaterialTheme.typography.bodySmall,
