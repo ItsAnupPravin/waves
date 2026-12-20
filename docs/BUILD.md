@@ -1,3 +1,27 @@
+# Waves 0.2.0 preview
+
+Built on Fedora with JDK 21, Android SDK 36 and the Gradle wrapper.
+Run `./gradlew --max-workers=2 :app:assemblePreview :app:assembleDebug`.
+The optimized, debug-signed APK is `app/build/outputs/apk/preview/app-preview.apk`.
+The public download is renamed to `Waves-0.2.0-Suunto7-preview.apk`.
+
+| Check | Result |
+| --- | --- |
+| Package | com.itsanuppravin.waves |
+| Version | 0.2.0 (2) |
+| ABI | armeabi-v7a |
+| Minimum / target SDK | 28 / 35 |
+| Size | 6,552,179 bytes |
+| Internet permission | Absent |
+| APK SHA-256 | `16c15adcef33fbc3f79121415dffa56c57812d1d30285f6b41aaddf4d73b5ec2` |
+| Signing certificate SHA-256 | `5efc6b4000c747ba0fcfde624df6be91394251fb722d90a3e41ba1fa121f0779` |
+
+Both variants built and preview vital lint passed. The app unit test task
+had no test sources. Of 992 archive entries compared with the development
+APK tested on Suunto 7, only AndroidManifest.xml differed. Its decoded
+changes were versionCode and versionName. Separate on-watch verification
+of the repackaged preview and a Windows build are pending.
+
 # Waves debug build record
 
 - Built: 2026-12-19

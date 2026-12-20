@@ -11,16 +11,13 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -30,9 +27,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
-import androidx.wear.compose.foundation.lazy.itemsIndexed
-import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material3.Card
 import androidx.wear.compose.material3.CardDefaults
 import androidx.wear.compose.material3.CircularProgressIndicator
@@ -44,8 +38,7 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.OutlinedCard
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
+import com.wapp.wearmusic.presentation.components.LauncherRow
 import com.wapp.wearmusic.R
 import com.wapp.wearmusic.core.data.model.ArtistSummary
 import com.wapp.wearmusic.core.data.model.Track
@@ -53,14 +46,12 @@ import com.wapp.wearmusic.presentation.viewmodel.MusicPlayerUiState
 import com.wapp.wearmusic.presentation.viewmodel.MusicPlayerViewModel
 import com.wapp.wearmusic.presentation.viewmodel.PaginationState
 import com.wapp.wearmusic.presentation.viewmodel.SettingsViewModel
-import com.wapp.wearmusic.presentation.components.curvedListItem
-import com.wapp.wearmusic.presentation.components.rememberCurvedListFlingBehavior
+import com.wapp.wearmusic.presentation.components.CurvedWearRow
+import com.wapp.wearmusic.presentation.components.CurvedWearableList
 import com.wapp.wearmusic.presentation.screens.ErrorScreen
 import com.wapp.wearmusic.presentation.screens.LoadingScreen
 import com.wapp.wearmusic.presentation.screens.EmptyLibraryScreen
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.collectLatest
 
 private enum class LibraryMode { TRACKS, ARTISTS }
@@ -88,8 +79,7 @@ fun LibraryScreen(
     val trackSearchLoading by viewModel.trackSearchLoading.collectAsStateWithLifecycle()
     val libraryRefreshing by viewModel.libraryRefreshing.collectAsStateWithLifecycle()
 
-    val listState = rememberScalingLazyListState()
-    val flingBehavior = rememberCurvedListFlingBehavior()
+    var nearEnd by remember { mutableStateOf(false) }
 
     // 2) Observe settings (for showAlbumArt)
     val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
@@ -97,7 +87,6 @@ fun LibraryScreen(
     val configuration = LocalConfiguration.current
     val minScreenDp = minOf(configuration.screenWidthDp, configuration.screenHeightDp)
     val compact = minScreenDp <= 220
-    val horizontalPadding = if (compact) 4.dp else 6.dp
     val trackItemWidthFraction = if (compact) 0.98f else 0.96f
 
     var mode by rememberSaveable { mutableStateOf(LibraryMode.TRACKS) }
@@ -191,32 +180,18 @@ fun LibraryScreen(
         }
     }
 
-    // 5) Auto-load more when nearing the end of the TRACKS list
-    LaunchedEffect(listState, mode, selectedArtistId, query) {
-        if (mode != LibraryMode.TRACKS || selectedArtistId >= 0 || query.isNotBlank()) return@LaunchedEffect
-        snapshotFlow {
-            val info = listState.layoutInfo
-            val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: -1
-            lastVisible to info.totalItemsCount
+    // Load the next page as the native Wear recycler approaches the end.
+    LaunchedEffect(nearEnd, tracks.size, mode, selectedArtistId, query) {
+        if (!nearEnd || mode != LibraryMode.TRACKS || selectedArtistId >= 0 || query.isNotBlank()) return@LaunchedEffect
+        if (viewModel.paginationState.value is PaginationState.Idle && viewModel.hasMoreTracks.value) {
+            delay(100)
+            if (viewModel.paginationState.value is PaginationState.Idle && viewModel.hasMoreTracks.value) {
+                viewModel.loadMoreTracks()
+            }
         }
-            .map { (lastVisible, totalItems) ->
-                totalItems > 0 && lastVisible >= totalItems - 4
-            }
-            .distinctUntilChanged()
-            .collect { nearEnd ->
-                if (!nearEnd) return@collect
-                if (viewModel.paginationState.value is PaginationState.Idle && viewModel.hasMoreTracks.value) {
-                    delay(100)
-                    if (viewModel.paginationState.value is PaginationState.Idle && viewModel.hasMoreTracks.value) {
-                        viewModel.loadMoreTracks()
-                    }
-                }
-            }
     }
 
-    ScreenScaffold(
-        scrollState = listState
-    ) { contentPadding ->
+    ScreenScaffold { _ ->
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -236,88 +211,33 @@ fun LibraryScreen(
                     isRetrying = libraryRefreshing || paginationState is PaginationState.LoadingFirst
                 )
                 MusicPlayerUiState.Success -> {
-                    // 7) Main track list
-                    ScalingLazyColumn(
-                        state = listState,
-                        flingBehavior = flingBehavior,
-                        contentPadding = contentPadding,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = horizontalPadding),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        item {
-                            ListHeader(modifier = Modifier.fillMaxWidth()) {
-                                Text(stringResource(R.string.music_library))
-                            }
+                    val rows = buildList {
+                        add(CurvedWearRow("library-heading") {
+                            ListHeader(Modifier.fillMaxWidth()) { Text(stringResource(R.string.music_library)) }
+                        })
+                        add(CurvedWearRow("library-mode") {
+                            ModeChipsRow(mode, { selected -> mode = selected; query = "" }, compact, Modifier.fillMaxWidth(trackItemWidthFraction))
+                        })
+                        val hintText = when {
+                            mode == LibraryMode.TRACKS -> stringResource(R.string.search_tracks_hint)
+                            selectedArtistId >= 0 -> stringResource(R.string.search_artist_tracks_hint)
+                            else -> stringResource(R.string.search_artists_hint)
                         }
-
-                        item {
-                            ModeChipsRow(
-                                selectedMode = mode,
-                                onModeSelected = { selected ->
-                                    mode = selected
-                                    query = ""
-                                },
-                                compact = compact,
-                                modifier = Modifier.fillMaxWidth(trackItemWidthFraction)
-                            )
-                        }
-
-                        // (a) Search box
-                        item {
-                            val hintText = when {
-                                mode == LibraryMode.TRACKS -> stringResource(R.string.search_tracks_hint)
-                                selectedArtistId >= 0 -> stringResource(R.string.search_artist_tracks_hint)
-                                else -> stringResource(R.string.search_artists_hint)
-                            }
-                            SearchBox(
-                                query = query,
-                                onQueryChange = { query = it },
-                                hint = hintText,
-                                compact = compact,
-                                modifier = Modifier.fillMaxWidth(trackItemWidthFraction)
-                            )
-                            Spacer(Modifier.height(8.dp))
-                        }
-
+                        add(CurvedWearRow("library-search") {
+                            SearchBox(query, { query = it }, hintText, compact, Modifier.fillMaxWidth(trackItemWidthFraction))
+                        })
                         if (mode == LibraryMode.TRACKS) {
-                            if (query.isNotBlank() && trackSearchLoading) {
-                                item {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp)
-                                    )
-                                }
-                            }
+                            if (query.isNotBlank() && trackSearchLoading) add(CurvedWearRow("search-progress") { CircularProgressIndicator(Modifier.padding(12.dp)) })
                             if (trackResults.isEmpty()) {
-                                item {
-                                    Text(
-                                        if (query.isNotEmpty()) stringResource(R.string.no_music_found)
-                                        else stringResource(R.string.empty_library),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f),
-                                        modifier = Modifier
-                                            .fillMaxWidth(trackItemWidthFraction)
-                                            .padding(top = 16.dp),
-                                        textAlign = TextAlign.Center
-                                    )
-                                }
-                            }
-                            else {
-                                itemsIndexed(
-                                    items = trackResults,
-                                    key = { _, track -> track.id }
-                                ) { index, track ->
-                                    TrackItem(
-                                        track = track,
-                                        showAlbumArt = showArt,
-                                        isPlaying = track.id == currentTrackId,
-                                        compact = compact,
-                                        itemWidthFraction = trackItemWidthFraction,
-                                        rowModifier = Modifier.curvedListItem(listState, index + 3),
-                                        onClick = {
+                                add(CurvedWearRow("tracks-empty") {
+                                    Text(if (query.isNotEmpty()) stringResource(R.string.no_music_found) else stringResource(R.string.empty_library), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth(trackItemWidthFraction).padding(10.dp), textAlign = TextAlign.Center)
+                                })
+                            } else {
+                                trackResults.forEach { track ->
+                                    add(CurvedWearRow("track-${track.id}", LauncherRow(
+                                        track.title, track.artist, art = if (showArt) track.albumArtUri else null,
+                                        playing = track.id == currentTrackId
+                                    ) {
                                             if (query.isBlank()) {
                                                 val index = tracks.indexOfFirst { it.id == track.id }
                                                 if (index >= 0) onTrackClick(index)
@@ -325,114 +245,49 @@ fun LibraryScreen(
                                                 val index = trackResults.indexOfFirst { it.id == track.id }
                                                 if (index >= 0) viewModel.playTrackList(trackResults, index)
                                             }
-                                        }
-                                    )
+                                        }))
                                 }
-
-                                if (paginationState is PaginationState.LoadingMore) {
-                                    item {
-                                        CircularProgressIndicator(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(16.dp)
-                                        )
-                                    }
-                                }
+                                if (paginationState is PaginationState.LoadingMore) add(CurvedWearRow("pagination-progress") { CircularProgressIndicator(Modifier.padding(12.dp)) })
+                            }
+                        } else if (selectedArtistId < 0) {
+                            if (artistsLoading && artistResults.isEmpty()) add(CurvedWearRow("artists-loading") { CircularProgressIndicator(Modifier.padding(10.dp)) })
+                            else if (artistResults.isEmpty()) add(CurvedWearRow("artists-empty") {
+                                Text(if (query.isNotEmpty()) stringResource(R.string.no_artists_found) else stringResource(R.string.no_artists_available), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth(trackItemWidthFraction).padding(10.dp), textAlign = TextAlign.Center)
+                            }) else artistResults.forEach { artist ->
+                                add(CurvedWearRow("artist-${artist.id}", LauncherRow(
+                                    artist.name,
+                                    pluralStringResource(R.plurals.artist_track_count, artist.trackCount, artist.trackCount)
+                                ) {
+                                    selectedArtistId = artist.id
+                                    selectedArtistName = artist.name
+                                    query = ""
+                                }))
                             }
                         } else {
-                            if (selectedArtistId < 0) {
-                                if (artistsLoading && artistResults.isEmpty()) {
-                                    item {
-                                        CircularProgressIndicator(
-                                            modifier = Modifier.padding(vertical = 10.dp)
-                                        )
-                                    }
-                                } else if (artistResults.isEmpty()) {
-                                    item {
-                                        Text(
-                                            if (query.isNotEmpty()) stringResource(R.string.no_artists_found)
-                                            else stringResource(R.string.no_artists_available),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f),
-                                            modifier = Modifier
-                                                .fillMaxWidth(trackItemWidthFraction)
-                                                .padding(top = 16.dp),
-                                            textAlign = TextAlign.Center
-                                        )
-                                    }
-                                } else {
-                                    itemsIndexed(
-                                        items = artistResults,
-                                        key = { _, artist -> artist.id }
-                                    ) { index, artist ->
-                                        ArtistItem(
-                                            artist = artist,
-                                            compact = compact,
-                                            itemWidthFraction = trackItemWidthFraction,
-                                            rowModifier = Modifier.curvedListItem(listState, index + 3),
-                                            onClick = {
-                                                selectedArtistId = artist.id
-                                                selectedArtistName = artist.name
-                                                query = ""
-                                            }
-                                        )
-                                    }
+                            add(CurvedWearRow("artist-header-$selectedArtistId") {
+                                ArtistHeader(selectedArtistName, compact, trackItemWidthFraction) {
+                                    selectedArtistId = -1L
+                                    selectedArtistName = ""
+                                    query = ""
+                                    viewModel.clearSelectedArtistTracks()
                                 }
-                            } else {
-                                item {
-                                    ArtistHeader(
-                                        artistName = selectedArtistName,
-                                        compact = compact,
-                                        itemWidthFraction = trackItemWidthFraction,
-                                        onBackToArtists = {
-                                            selectedArtistId = -1L
-                                            selectedArtistName = ""
-                                            query = ""
-                                            viewModel.clearSelectedArtistTracks()
-                                        }
-                                    )
-                                }
-
-                                if (selectedArtistTracksLoading && artistTrackResults.isEmpty()) {
-                                    item {
-                                        CircularProgressIndicator(
-                                            modifier = Modifier.padding(vertical = 10.dp)
-                                        )
-                                    }
-                                } else if (artistTrackResults.isEmpty()) {
-                                    item {
-                                        Text(
-                                            if (query.isNotEmpty()) stringResource(R.string.no_music_found)
-                                            else stringResource(R.string.no_tracks_for_artist),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f),
-                                            modifier = Modifier
-                                                .fillMaxWidth(trackItemWidthFraction)
-                                                .padding(top = 16.dp),
-                                            textAlign = TextAlign.Center
-                                        )
-                                    }
-                                } else {
-                                    itemsIndexed(
-                                        items = artistTrackResults,
-                                        key = { _, track -> track.id }
-                                    ) { index, track ->
-                                        TrackItem(
-                                            track = track,
-                                            showAlbumArt = showArt,
-                                            isPlaying = track.id == currentTrackId,
-                                            compact = compact,
-                                            itemWidthFraction = trackItemWidthFraction,
-                                            rowModifier = Modifier.curvedListItem(listState, index + 4),
-                                            onClick = { onPlayArtistTrack(artistTrackResults, index) }
-                                        )
-                                    }
-                                }
+                            })
+                            if (selectedArtistTracksLoading && artistTrackResults.isEmpty()) add(CurvedWearRow("artist-tracks-loading") { CircularProgressIndicator(Modifier.padding(10.dp)) })
+                            else if (artistTrackResults.isEmpty()) add(CurvedWearRow("artist-tracks-empty") {
+                                Text(if (query.isNotEmpty()) stringResource(R.string.no_music_found) else stringResource(R.string.no_tracks_for_artist), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth(trackItemWidthFraction).padding(10.dp), textAlign = TextAlign.Center)
+                            }) else artistTrackResults.forEachIndexed { index, track ->
+                                add(CurvedWearRow("artist-track-${track.id}", LauncherRow(
+                                        track.title, track.artist, art = if (showArt) track.albumArtUri else null,
+                                        playing = track.id == currentTrackId
+                                    ) { onPlayArtistTrack(artistTrackResults, index) }))
                             }
                         }
-
-                        item { Spacer(Modifier.height(32.dp)) }
                     }
+                    CurvedWearableList(
+                        rows = rows,
+                        modifier = Modifier.fillMaxSize(),
+                        onNearEndChanged = { nearEnd = it }
+                    )
                 }
             }
 
@@ -567,49 +422,6 @@ private fun ModeChip(
 }
 
 @Composable
-private fun ArtistItem(
-    artist: ArtistSummary,
-    compact: Boolean,
-    itemWidthFraction: Float,
-    rowModifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = rowModifier
-            .fillMaxWidth(itemWidthFraction)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = if (compact) 5.dp else 7.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 12.dp)
-    ) {
-        Box(Modifier.size(if (compact) 34.dp else 38.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
-            Icon(Icons.Default.MusicNote, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-        }
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
-            Text(
-                text = artist.name,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = pluralStringResource(
-                    R.plurals.artist_track_count,
-                    artist.trackCount,
-                    artist.trackCount
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
-
-@Composable
 private fun ArtistHeader(
     artistName: String,
     compact: Boolean,
@@ -631,82 +443,5 @@ private fun ArtistHeader(
             Text(stringResource(R.string.all_artists), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             Text(artistName, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-    }
-}
-
-@Composable
-private fun TrackItem(
-    track: Track,
-    showAlbumArt: Boolean,
-    isPlaying: Boolean,
-    compact: Boolean,
-    itemWidthFraction: Float,
-    rowModifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    val artistColor = if (isPlaying) {
-        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-    } else {
-        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-    }
-
-    Row(
-        modifier = rowModifier
-            .fillMaxWidth(itemWidthFraction)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = if (compact) 4.dp else 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (compact) 9.dp else 11.dp)
-    ) {
-            if (showAlbumArt && track.albumArtUri != null) {
-                AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(track.albumArtUri)
-                        .crossfade(true)
-                        .placeholder(R.drawable.ic_music_note)
-                        .error(R.drawable.ic_music_note)
-                        .build(),
-                    contentDescription = stringResource(R.string.album_art_for, track.title),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(if (compact) 34.dp else 40.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                )
-            } else {
-                Box(Modifier.size(if (compact) 34.dp else 40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.MusicNote, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(21.dp))
-                }
-            }
-
-            Column(
-                verticalArrangement = Arrangement.Center,
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    text = track.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (isPlaying) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = track.artist,
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = artistColor
-                )
-            }
-
-            if (isPlaying) {
-                Icon(
-                    imageVector = Icons.Default.PlayArrow,
-                    contentDescription = stringResource(R.string.now_playing),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
     }
 }

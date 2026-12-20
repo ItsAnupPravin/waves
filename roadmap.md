@@ -14,7 +14,7 @@
   playback battery consumption and stability.
 - [x] Replace inherited generic launcher artwork with Waves branding.
 - [ ] Review and test the animated waveform revision on the Suunto 7 before
-  considering a new release. Initial on-watch rendering and motion were
+  publishing a stable release. Initial on-watch rendering and motion were
   observed; pause/ambient freeze, headphone route, GPS workout, and battery
   validation remain (see `docs/ANIMATION_DESIGN.md`).
 

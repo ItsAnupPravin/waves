@@ -8,6 +8,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.wear.compose.foundation.BasicSwipeToDismissBox
 import androidx.wear.compose.foundation.SwipeToDismissValue
@@ -41,7 +42,7 @@ fun MusicPlayerApp(
 ) {
     val viewModel: MusicPlayerViewModel = viewModel()
     val settingsViewModel: SettingsViewModel = viewModel()
-    val playbackState by viewModel.playbackState.collectAsStateWithLifecycle()
+    val currentTrackId by viewModel.currentTrackId.collectAsStateWithLifecycle()
 
     // Single source of truth for navigation
     var currentScreen by rememberSaveable { mutableStateOf(Screen.HOME) }
@@ -49,7 +50,7 @@ fun MusicPlayerApp(
     val saveableStateHolder = rememberSaveableStateHolder()
     val swipeState = rememberSwipeToDismissBoxState()
     val libraryArtistDetailActive by viewModel.libraryArtistDetailActive.collectAsStateWithLifecycle()
-    val hasNowPlaying = playbackState.currentTrack != null
+    val hasNowPlaying = currentTrackId != null
 
     // Trigger initial track load once.
     LaunchedEffect(Unit) {
@@ -208,6 +209,10 @@ private fun LibraryContent(
     onPlayArtistTrack: (List<Track>, Int) -> Unit,
     onBackClick: () -> Unit
 ) {
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onLibraryForeground()
+        onPauseOrDispose { }
+    }
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val libraryRefreshing by viewModel.libraryRefreshing.collectAsStateWithLifecycle()
 

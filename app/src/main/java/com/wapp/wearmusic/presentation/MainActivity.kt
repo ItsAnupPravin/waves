@@ -9,7 +9,6 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -21,8 +20,6 @@ import com.wapp.wearmusic.R
 import com.wapp.wearmusic.complication.MusicComplicationProvider
 import com.wapp.wearmusic.presentation.screens.MusicPlayerApp
 import com.wapp.wearmusic.presentation.theme.WearMusicTheme
-import com.wapp.wearmusic.presentation.viewmodel.MusicPlayerViewModel
-import com.wapp.wearmusic.presentation.viewmodel.SettingsViewModel
 
 class MainActivity : ComponentActivity() {
     companion object {
@@ -33,8 +30,6 @@ class MainActivity : ComponentActivity() {
         const val TILE_ACTION_TOGGLE_PLAYBACK = "toggle_playback"
     }
 
-    private val viewModel: MusicPlayerViewModel by viewModels()
-    private val settingsViewModel: SettingsViewModel by viewModels()
     private var contentInitialized = false
     private var openPlayerRequestCount by mutableIntStateOf(0)
     private var openLibraryRequestCount by mutableIntStateOf(0)
@@ -67,13 +62,6 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleLaunchIntent(intent)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        if (hasMediaReadPermission()) {
-            viewModel.onAppForeground()
-        }
     }
 
     /** Reads the saved flag once and pushes it to the complication provider. */

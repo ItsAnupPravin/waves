@@ -6,12 +6,12 @@ Base release: [`v0.1.0-snapshot`](RELEASE_0.1.0-SNAPSHOT.md)
 
 ## Player appearance selector
 
-The Settings screen offers four player styles: Classic (the released layout),
+The Settings screen offers four player styles: Classic (the original layout),
 Neon Wave (animated waveform), Compact (short static waveform), and Neon Ring
 (the new logo/GIF inspired ring, ribbon waveform, and seek bar). The selected
 style is stored in the existing local `music_player_settings` preferences.
-Neon Wave remains the default for fresh installs on this development branch.
-The released app is unchanged.
+Neon Wave remains the default for fresh installs in the preview.
+The original snapshot remains available.
 
 ## On-watch check — 2026-12-19
 

@@ -5,7 +5,6 @@ import android.content.Intent
 import android.media.MediaScannerConnection
 import android.os.Environment
 import android.os.IBinder
-import com.wapp.wearmusic.core.data.repository.MusicRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -22,12 +21,6 @@ import kotlin.coroutines.resume
 class LibraryScanService : Service() {
 
     private val serviceScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    private lateinit var musicRepository: MusicRepository
-
-    override fun onCreate() {
-        super.onCreate()
-        musicRepository = MusicRepository(this)
-    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
@@ -35,7 +28,6 @@ class LibraryScanService : Service() {
                 serviceScope.launch {
                     try {
                         triggerMediaStoreScan()
-                        musicRepository.refreshLibraryInBackground()
                     } finally {
                         sendBroadcast(
                             Intent(ACTION_SCAN_COMPLETED).setPackage(packageName)

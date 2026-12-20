@@ -16,6 +16,7 @@ local/
 local.properties
 
 # Kotlin
+.kotlin/
 *.class
 *.kt~
 *.kts~

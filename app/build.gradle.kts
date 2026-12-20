@@ -16,8 +16,8 @@ extensions.configure<ApplicationExtension> {
         applicationId = "com.itsanuppravin.waves"
         minSdk = 28
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0-snapshot"
+        versionCode = 2
+        versionName = "0.2.0"
 
         // The Suunto 7 uses ARMv7. Exclude native binaries for unrelated ABIs.
         ndk {
@@ -32,6 +32,17 @@ extensions.configure<ApplicationExtension> {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        // Public previews use the original snapshot certificate for in-place upgrades.
+        create("preview") {
+            initWith(getByName("release"))
+            matchingFallbacks += "release"
+            isMinifyEnabled = true
+            signingConfig = signingConfigs.getByName("debug")
+        }
+        create("benchmark") {
+            initWith(getByName("preview"))
+            matchingFallbacks += "release"
         }
     }
 
@@ -62,6 +73,7 @@ dependencies {
     /* ---------- Wear Compose ---------- */
     implementation(libs.wear.compose.foundation)
     implementation(libs.wear.compose.material3)
+    implementation(libs.wear.views)
 
     implementation(libs.ui)
     implementation(libs.ui.graphics)

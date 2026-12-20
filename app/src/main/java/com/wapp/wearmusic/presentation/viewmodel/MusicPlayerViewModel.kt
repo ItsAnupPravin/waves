@@ -106,6 +106,7 @@ class MusicPlayerViewModel(app: Application) : AndroidViewModel(app) {
                 else -> RepeatMode.OFF
             }
             syncPlaybackStateFromController(activeController)
+            if (progressTrackingEnabled && activeController.isPlaying) startProgressUpdates()
         }
     }
 
@@ -267,13 +268,17 @@ class MusicPlayerViewModel(app: Application) : AndroidViewModel(app) {
         _libraryInternalBackRequests.tryEmit(Unit)
     }
 
-    fun onAppForeground() {
+    fun onLibraryForeground() {
+        val permission = if (android.os.Build.VERSION.SDK_INT >= 33)
+            android.Manifest.permission.READ_MEDIA_AUDIO else android.Manifest.permission.READ_EXTERNAL_STORAGE
+        if (ContextCompat.checkSelfPermission(getApplication(), permission) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        maybeRequestLibraryScan()
         if (_paginationState.value is PaginationState.LoadingFirst ||
             _paginationState.value is PaginationState.LoadingMore
         ) return
 
         viewModelScope.launch {
-            maybeRequestLibraryScan()
             val currentFingerprint = repo.getLibraryFingerprint(forceFresh = true)
             val knownFingerprint = lastLibraryFingerprint
 
@@ -451,10 +456,14 @@ class MusicPlayerViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setProgressTrackingEnabled(enabled: Boolean) {
         progressTrackingEnabled = enabled
-        if (enabled && _playbackState.value.isPlaying) {
-            startProgressUpdates()
-        } else if (!enabled) {
+        if (!enabled) {
             progressUpdateJob?.cancel()
+            return
+        }
+        // Catch up immediately after screen-off playback, even if now paused.
+        controller?.let { player ->
+            _playbackState.update { it.copy(position = player.currentPosition.coerceAtLeast(0L)) }
+            if (player.isPlaying) startProgressUpdates()
         }
     }
 
@@ -530,7 +539,7 @@ class MusicPlayerViewModel(app: Application) : AndroidViewModel(app) {
         try {
             _paginationState.value = PaginationState.LoadingFirst
             val page = repo.getTracksPage(0, PAGE_SIZE, sortBy).first()
-            // Establish a non-stale baseline used by onAppForeground change detection.
+            // Establish a non-stale baseline used by onLibraryForeground change detection.
             lastLibraryFingerprint = repo.getLibraryFingerprint(forceFresh = true)
             updateTileLibraryState(page.tracks.isNotEmpty())
             _tracks.value = page.tracks

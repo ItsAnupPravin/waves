@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material3.EdgeButton
 import androidx.wear.compose.material3.EdgeButtonSize
@@ -38,8 +37,8 @@ import androidx.wear.compose.material3.MaterialTheme
 import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import com.wapp.wearmusic.R
-import com.wapp.wearmusic.presentation.components.curvedListItem
-import com.wapp.wearmusic.presentation.components.rememberCurvedListFlingBehavior
+import com.wapp.wearmusic.presentation.components.CurvedWearRow
+import com.wapp.wearmusic.presentation.components.CurvedWearableList
 
 /**
  * About screen that shows information about the app
@@ -48,8 +47,7 @@ import com.wapp.wearmusic.presentation.components.rememberCurvedListFlingBehavio
 fun AboutScreen(
     onBackClick: () -> Unit
 ) {
-    val listState = rememberScalingLazyListState()
-    val flingBehavior = rememberCurvedListFlingBehavior()
+    val scaffoldScrollState = rememberScalingLazyListState()
     val configuration = LocalConfiguration.current
     val minScreenDp = minOf(configuration.screenWidthDp, configuration.screenHeightDp)
     val compact = minScreenDp <= 220
@@ -76,8 +74,28 @@ fun AboutScreen(
         versionCode
     )
 
+    val rows = listOf(
+        CurvedWearRow("about-title") {
+            ListHeader(modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.about)) }
+        },
+        CurvedWearRow("about-logo") {
+            Column(Modifier.fillMaxWidth().padding(vertical = if (compact) 6.dp else 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.size(46.dp).clip(CircleShape).background(Brush.linearGradient(listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.9f), MaterialTheme.colorScheme.tertiary.copy(alpha = 0.85f)))), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.MusicNote, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(21.dp))
+                }
+                Spacer(Modifier.size(6.dp))
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+            }
+        },
+        CurvedWearRow("about-description") { SurfaceInfo(stringResource(R.string.about_description), Modifier.fillMaxWidth(0.86f)) },
+        CurvedWearRow("about-version") { SurfaceInfo(versionLabel, Modifier.fillMaxWidth(0.8f)) },
+        CurvedWearRow("about-footer") {
+            Text(stringResource(R.string.about_footer), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(0.86f).padding(top = 2.dp))
+        }
+    )
+
     ScreenScaffold(
-        scrollState = listState,
+        scrollState = scaffoldScrollState,
         edgeButton = {
             EdgeButton(
                 onClick = onBackClick,
@@ -86,89 +104,8 @@ fun AboutScreen(
                 Text(stringResource(R.string.back))
             }
         }
-    ) {
-        ScalingLazyColumn(
-            state = listState,
-            flingBehavior = flingBehavior,
-            contentPadding = it,
-            autoCentering = null,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = horizontalPadding),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            item {
-                ListHeader(modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.about))
-                }
-            }
-
-            item {
-                Column(
-                    modifier = Modifier.curvedListItem(listState, 1)
-                        .fillMaxWidth()
-                        .padding(top = if (compact) 6.dp else 10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(52.dp)
-                            .clip(CircleShape)
-                            .background(
-                                Brush.linearGradient(
-                                    listOf(
-                                        MaterialTheme.colorScheme.primary.copy(alpha = 0.9f),
-                                        MaterialTheme.colorScheme.tertiary.copy(alpha = 0.85f)
-                                    )
-                                )
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.MusicNote,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-
-                    Spacer(Modifier.size(8.dp))
-                    Text(
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleMedium,
-                        textAlign = TextAlign.Center
-                    )
-                }
-            }
-
-            item {
-                SurfaceInfo(
-                    text = stringResource(R.string.about_description),
-                    modifier = Modifier.curvedListItem(listState, 2).fillMaxWidth(0.86f)
-                )
-            }
-
-            item {
-                SurfaceInfo(
-                    text = versionLabel,
-                    modifier = Modifier.curvedListItem(listState, 3).fillMaxWidth(0.8f)
-                )
-            }
-
-            item {
-                Text(
-                    text = stringResource(R.string.about_footer),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.curvedListItem(listState, 4)
-                        .fillMaxWidth(0.86f)
-                        .padding(top = 2.dp)
-                )
-            }
-
-        }
+    ) { contentPadding ->
+        CurvedWearableList(rows, Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = horizontalPadding))
     }
 }
 

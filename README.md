@@ -1,74 +1,68 @@
 # Waves
 
-Waves is an offline music player for Wear OS 2, starting with the Suunto 7
-(Android 9 / API 28 / ARM32). It is based on Weavelet v1.3.5; see
-[`UPSTREAM.md`](UPSTREAM.md) and [`LICENSE`](LICENSE) for attribution and license.
+Play music from your Suunto 7 over Bluetooth headphones. Waves reads local
+audio on Wear OS 2 and runs without an account, phone app or internet permission.
 
-## Project status
+**[Download the v0.2.0 preview APK](https://github.com/ItsAnupPravin/waves/releases/download/v0.2.0/Waves-0.2.0-Suunto7-preview.apk)** · [Release notes and checksum](https://github.com/ItsAnupPravin/waves/releases/tag/v0.2.0) · [Install or roll back](docs/INSTALL.md)
 
-- The renamed watch source is in this repository. Its application label is
-  **Waves**, its app icon uses the supplied neon wave ring design, and its
-  package is `com.itsanuppravin.waves`.
-- The renamed debug APK builds and is installed on the Suunto 7. Waves found
-  local tracks and its media session played in the background with the screen
-  asleep. The active audio output was routed to Bluetooth A2DP. See
-  [`docs/DEVICE_VERIFICATION.md`](docs/DEVICE_VERIFICATION.md).
-- Playback during a new Waves native GPS workout and longer endurance remain
-  to be confirmed for this installed package. The earlier Weavelet package had
-  user-confirmed workout results, but those are not counted as Waves verification.
-- There is no Waves phone app yet. The companion app and its file-transfer flow
-  are planned in [`MOBILE_APP_PLAN.md`](MOBILE_APP_PLAN.md).
-- Animated player work is in the separate `feature/animated-waveform` branch;
-  it includes Classic, Neon Wave, Compact, and Neon Ring appearance choices.
-  Neon Wave and Neon Ring, including the selector, were visually verified on
-  the Suunto 7. It is not part of the
-  `0.1.0-snapshot` release. See [`docs/ANIMATION_DESIGN.md`](docs/ANIMATION_DESIGN.md)
-  for branch-specific results and remaining checks.
-- Waves Watch is designed to work independently after tracks are stored on the
-  watch. The current source has no internet permission and does not require an
-  account or streaming subscription.
+Built for Android 9 (API 28) and 32-bit ARM. This is a debug-signed preview.
+Keep a backup of your music and previous APK before testing.
 
-## Released snapshot
-
-The tested preview is [Waves 0.1.0 snapshot](https://github.com/ItsAnupPravin/waves/releases/tag/v0.1.0-snapshot).
-Its as-built behavior, known limits, checksum, and watch screenshots are
-documented in [`docs/RELEASE_0.1.0-SNAPSHOT.md`](docs/RELEASE_0.1.0-SNAPSHOT.md).
-
-### Watch screenshots
-
-These are captures from the released app running on the Suunto 7.
-
-| Home | Local library | Player |
+| Neon Wave | Curved library | Player styles |
 | --- | --- | --- |
-| ![Waves home screen](docs/screenshots/waves-home.png) | ![Waves library screen](docs/screenshots/waves-library.png) | ![Waves player screen](docs/screenshots/waves-player-paused.png) |
+| ![Animated wave and player controls](docs/screenshots/waveform.gif) | ![Illustration of the curved library using sample songs](docs/screenshots/scroll-demo.gif) | ![Neon Ring selected on a Suunto 7](docs/screenshots/style-selector.png) |
 
-## Build the watch app
+The waveform cycles through Suunto 7 development screenshots. The library
+illustration uses the app's curve with fictional tracks and simulated timing.
+[See the screenshot gallery and earlier home, library and player captures.](docs/screenshots/README.md)
 
-Requirements: Android Studio or a compatible JDK/Android SDK setup. The project
-uses the Gradle wrapper; keep local SDK paths and signing keys out of Git.
-See [`docs/BUILD.md`](docs/BUILD.md) for the recorded build metadata.
+## Listening on the watch
+
+1. Copy your audio files to the watch's Music folder and pair Bluetooth headphones.
+2. Open Waves, grant music access and select **Music Library**. Browse tracks,
+   search by title or choose an artist.
+3. Choose **Settings → Player appearance** to switch between Classic, Neon Wave,
+   Compact and Neon Ring. The watch remembers your choice.
+
+Waves plays files already on the watch. A [phone transfer app](MOBILE_APP_PLAN.md)
+is planned. The standalone player also includes media controls, a tile and a complication.
+
+## What changed in 0.2.0
+
+- Reusable Android rows follow the round display. New artwork requests wait
+  until scrolling settles.
+- The player stops polling position when paused by Android and catches up
+  when reopened. Automatic file scanning starts from the library.
+- The optimized preview uses R8. [Build details](docs/BUILD.md) · [Changelog](CHANGELOG.md)
+
+## Suunto 7 measurements
+
+Five alternating swipes per list on a 45 Hz Suunto 7 gave these development results.
+The median interval reflects the timing of presented frames. It does not show
+how far a swipe travelled or guarantee sustained 45 FPS.
+
+| List | Median interval per trial | Frames per swipe | Approximate travel |
+| --- | ---: | ---: | ---: |
+| Stock drawer | 22 ms | 25–30 | 1.8 rows |
+| Waves, tuned | 22 ms | 8–13 | 1.1–1.8 rows |
+
+An edge row can overlap the clock. The final version-numbered APK still needs
+an on-watch retest. Unplugged battery savings and GPS workout coexistence remain
+unverified. [Watch evidence](docs/DEVICE_VERIFICATION.md) · [Test plan](docs/TEST_PLAN.md)
+
+## Build
+
+Use JDK 21, Android SDK 36 and the checked-in Gradle wrapper.
 
 ```bash
-./gradlew :app:assembleDebug
+./gradlew :app:assembleDebug :app:assemblePreview
 ```
 
-The resulting debug APK is under `app/build/outputs/apk/debug/`. It is not
-automatically included in Git; use the pre-release link above for the
-debug-signed preview. Review the package, permissions, and checksum before
-installing any newly built APK.
+Find the APKs under `app/build/outputs/apk/`. A local debug key generally differs
+from the published preview key, so locally built APKs may require a separate installation.
 
-## Current watch scope
+## Credits
 
-Waves Watch provides a round-screen library and player, local audio discovery,
-playback service/media session, and Wear OS tile and complication entry points.
-See [`roadmap.md`](roadmap.md) and [`wear-quality-checklist.md`](wear-quality-checklist.md)
-for pending work and validation.
-
-The icon artwork master is [`assets/brand/waves-logo.png`](assets/brand/waves-logo.png);
-Android launcher density variants are generated from it in the app resources.
-
-## License
-
-The inherited Weavelet code is Apache-2.0. Preserve upstream notices when
-changing or redistributing it. New Waves contributions should identify their
-license and authorship in the relevant files.
+Waves adapts [Weavelet v1.3.5](UPSTREAM.md) by Taha (celestialtaha).
+See the [Apache 2.0 license](LICENSE), [roadmap](roadmap.md) and
+[security guidance](SECURITY.md).
