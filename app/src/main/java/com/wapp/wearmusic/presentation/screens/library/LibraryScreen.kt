@@ -54,6 +54,7 @@ import com.wapp.wearmusic.presentation.viewmodel.MusicPlayerViewModel
 import com.wapp.wearmusic.presentation.viewmodel.PaginationState
 import com.wapp.wearmusic.presentation.viewmodel.SettingsViewModel
 import com.wapp.wearmusic.presentation.components.curvedListItem
+import com.wapp.wearmusic.presentation.components.rememberCurvedListFlingBehavior
 import com.wapp.wearmusic.presentation.screens.ErrorScreen
 import com.wapp.wearmusic.presentation.screens.LoadingScreen
 import com.wapp.wearmusic.presentation.screens.EmptyLibraryScreen
@@ -88,6 +89,7 @@ fun LibraryScreen(
     val libraryRefreshing by viewModel.libraryRefreshing.collectAsStateWithLifecycle()
 
     val listState = rememberScalingLazyListState()
+    val flingBehavior = rememberCurvedListFlingBehavior()
 
     // 2) Observe settings (for showAlbumArt)
     val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
@@ -237,6 +239,7 @@ fun LibraryScreen(
                     // 7) Main track list
                     ScalingLazyColumn(
                         state = listState,
+                        flingBehavior = flingBehavior,
                         contentPadding = contentPadding,
                         modifier = Modifier
                             .fillMaxSize()

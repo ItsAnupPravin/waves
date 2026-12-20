@@ -31,6 +31,7 @@ import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import com.wapp.wearmusic.R
 import com.wapp.wearmusic.presentation.components.curvedListItem
+import com.wapp.wearmusic.presentation.components.rememberCurvedListFlingBehavior
 
 /**
  * Home screen that serves as the entry point to the app
@@ -45,6 +46,7 @@ fun HomeScreen(
     onAboutClick: () -> Unit
 ) {
     val scrollState = rememberScalingLazyListState()
+    val flingBehavior = rememberCurvedListFlingBehavior()
     val configuration = LocalConfiguration.current
     val minScreenDp = minOf(configuration.screenWidthDp, configuration.screenHeightDp)
     val compact = minScreenDp <= 220
@@ -68,6 +70,7 @@ fun HomeScreen(
                 .padding(horizontal = horizontalPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 5.dp),
+            flingBehavior = flingBehavior,
             autoCentering = null
         ) {
             itemsIndexed(actions) { index, (label, icon, onClick) ->

@@ -39,6 +39,7 @@ import androidx.wear.compose.material3.ScreenScaffold
 import androidx.wear.compose.material3.Text
 import com.wapp.wearmusic.R
 import com.wapp.wearmusic.presentation.components.curvedListItem
+import com.wapp.wearmusic.presentation.components.rememberCurvedListFlingBehavior
 
 /**
  * About screen that shows information about the app
@@ -48,6 +49,7 @@ fun AboutScreen(
     onBackClick: () -> Unit
 ) {
     val listState = rememberScalingLazyListState()
+    val flingBehavior = rememberCurvedListFlingBehavior()
     val configuration = LocalConfiguration.current
     val minScreenDp = minOf(configuration.screenWidthDp, configuration.screenHeightDp)
     val compact = minScreenDp <= 220
@@ -87,6 +89,7 @@ fun AboutScreen(
     ) {
         ScalingLazyColumn(
             state = listState,
+            flingBehavior = flingBehavior,
             contentPadding = it,
             autoCentering = null,
             modifier = Modifier

@@ -41,6 +41,7 @@ import com.wapp.wearmusic.R
 import com.wapp.wearmusic.core.data.model.PlayerStyle
 import com.wapp.wearmusic.presentation.viewmodel.SettingsViewModel
 import com.wapp.wearmusic.presentation.components.curvedListItem
+import com.wapp.wearmusic.presentation.components.rememberCurvedListFlingBehavior
 
 @Composable
 fun SettingsScreen(
@@ -49,6 +50,7 @@ fun SettingsScreen(
 ) {
     val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
     val listState = rememberScalingLazyListState()
+    val flingBehavior = rememberCurvedListFlingBehavior()
     val configuration = LocalConfiguration.current
     val minScreenDp = minOf(configuration.screenWidthDp, configuration.screenHeightDp)
     val compact = minScreenDp <= 220
@@ -67,6 +69,7 @@ fun SettingsScreen(
     ) {
         ScalingLazyColumn(
             state = listState,
+            flingBehavior = flingBehavior,
             modifier = Modifier.padding(horizontal = horizontalPadding),
             contentPadding = it,
             autoCentering = null,

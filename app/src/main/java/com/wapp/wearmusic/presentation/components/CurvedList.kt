@@ -1,5 +1,10 @@
 package com.wapp.wearmusic.presentation.components
 
+import androidx.compose.foundation.gestures.FlingBehavior
+import androidx.compose.foundation.gestures.ScrollScope
+import androidx.compose.foundation.gestures.ScrollableDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -26,3 +31,20 @@ fun Modifier.curvedListItem(state: ScalingLazyListState, index: Int): Modifier =
             translationX = 20.dp.toPx() * distance * distance
         }
     }
+
+/** Slightly raises initial fling velocity while keeping the platform Wear decay curve. */
+@Composable
+fun rememberCurvedListFlingBehavior(): FlingBehavior {
+    val platformBehavior = ScrollableDefaults.flingBehavior()
+    return remember(platformBehavior) { ResponsiveFlingBehavior(platformBehavior, 1.22f) }
+}
+
+private class ResponsiveFlingBehavior(
+    private val delegate: FlingBehavior,
+    private val velocityBoost: Float
+) : FlingBehavior {
+    override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {
+        val remaining = with(delegate) { performFling(initialVelocity * velocityBoost) }
+        return remaining / velocityBoost
+    }
+}
