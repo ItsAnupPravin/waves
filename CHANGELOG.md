@@ -25,4 +25,6 @@
   styles; the selected style is persisted in watch settings. The updated debug
   build was installed, and Neon Wave selection was confirmed on the watch.
 - Added the Neon Ring appearance with the supplied blue/cyan ring and layered
-  wave direction, plus a tappable track progress line. It needs on-watch review.
+  wave direction, plus a tappable track progress line. The brightened ring and
+  player layout were installed and visually verified on the Suunto 7; seek
+  interaction and battery impact remain unverified.

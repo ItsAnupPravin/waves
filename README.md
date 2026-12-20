@@ -20,8 +20,8 @@ Waves is an offline music player for Wear OS 2, starting with the Suunto 7
   are planned in [`MOBILE_APP_PLAN.md`](MOBILE_APP_PLAN.md).
 - Animated player work is in the separate `feature/animated-waveform` branch;
   it includes Classic, Neon Wave, Compact, and Neon Ring appearance choices.
-  Neon Wave and the selector were verified on the Suunto 7. The new Neon Ring
-  choice needs on-watch verification. It is not part of the
+  Neon Wave and Neon Ring, including the selector, were visually verified on
+  the Suunto 7. It is not part of the
   `0.1.0-snapshot` release. See [`docs/ANIMATION_DESIGN.md`](docs/ANIMATION_DESIGN.md)
   for branch-specific results and remaining checks.
 - Waves Watch is designed to work independently after tracks are stored on the

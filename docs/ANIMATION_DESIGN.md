@@ -48,7 +48,7 @@ version code 1. Its local SHA-256 was
   on the playing screen. The watch preference file contained
   `player_style=NEON_WAVE` after selection.
 - Compact selection and persistence across a restart remain pending. The new
-  Neon Ring style has not yet been installed or verified on the watch.
+  Neon Ring style was verified separately below.
 - No settings outside Waves were changed. No music, workout, or health data was
   changed.
 
@@ -71,10 +71,26 @@ transport, shuffle, and repeat controls.
   spectrum, and does not request microphone access or analyze audio samples.
 - Reuse existing Compose and graphics dependencies; no new library is required.
 
+## Neon Ring on-watch check — 2026-12-20
+
+- Installed the updated debug APK in place over Waves on the Suunto 7
+  (salmon, Android 9 / API 28); app data and music remained in place.
+- Selected Neon Ring in Settings. The app saved `player_style=NEON_RING`.
+- On the circular display, the updated style rendered the brighter segmented
+  blue/cyan border, layered ribbon wave, track title and artist, elapsed/total
+  seek line, and existing transport and shuffle/repeat controls.
+- The selected MP3 played briefly and was paused after the visual check. The
+  media session reported paused. Tapping the seek line, workout coexistence,
+  Bluetooth routing, and battery impact were not tested in this pass.
+- The test capture contains the user's personal music metadata, so it remains
+  local and is not included in the public repository.
+
 ## Validation status
 
 - Passed: debug build, installation, visible layout, and observed waveform motion
   during foreground playback.
+- Passed: Neon Ring build, on-watch selection, persisted style preference, and
+  visible ring/wave/progress/transport layout.
 - Passed: media session continued while the app was backgrounded and the screen
   slept.
 - Pending: confirm visually that the wave freezes when paused and confirm

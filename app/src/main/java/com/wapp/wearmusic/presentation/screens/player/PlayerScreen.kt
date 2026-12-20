@@ -578,7 +578,13 @@ private fun NeonRingProgress(
         val segmentStep = 360f / segments
 
         drawCircle(
-            color = Color(0xFF06223B).copy(alpha = 0.72f),
+            color = Color(0xFF087CFF).copy(alpha = 0.10f),
+            radius = radius,
+            center = center,
+            style = Stroke(width = strokeWidth * 2.8f)
+        )
+        drawCircle(
+            color = Color(0xFF06223B).copy(alpha = 0.82f),
             radius = radius,
             center = center,
             style = Stroke(width = strokeWidth * 0.72f)
@@ -587,10 +593,12 @@ private fun NeonRingProgress(
         for (index in 0 until segments) {
             val fraction = index.toFloat() / segments
             val active = fraction < progress
+            val blueHalf = fraction < 0.5f
             val color = when {
-                !active -> Color(0xFF075078).copy(alpha = 0.56f)
-                fraction < 0.5f -> Color(0xFF078BFF)
-                else -> Color(0xFF00E8F2)
+                active && blueHalf -> Color(0xFF078BFF)
+                active -> Color(0xFF00E8F2)
+                blueHalf -> Color(0xFF087CFF).copy(alpha = 0.82f)
+                else -> Color(0xFF00BFD5).copy(alpha = 0.82f)
             }
             drawArc(
                 color = color,
